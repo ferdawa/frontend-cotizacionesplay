@@ -25,25 +25,29 @@ function App() {
 
   // Actualizar cooldowns cada segundo
   useEffect(() => {
+    const hasCooldowns = Object.keys(cooldowns).length > 0;
+    if (!hasCooldowns) return;
+
     const interval = setInterval(() => {
       setCooldowns((prev) => {
         const updated = { ...prev };
-        let hasChanges = false;
+        let hasExpired = false;
 
         Object.keys(updated).forEach((gameId) => {
           const remaining = new Date(updated[gameId]) - new Date();
           if (remaining <= 0) {
             delete updated[gameId];
-            hasChanges = true;
+            hasExpired = true;
           }
         });
 
-        return hasChanges ? updated : prev;
+        // Siempre devolver nuevo objeto para forzar re-render del timer
+        return hasExpired ? updated : { ...prev };
       });
     }, 1000);
 
     return () => clearInterval(interval);
-  }, []);
+  }, [cooldowns]);
 
   const fetchGames = async () => {
     setLoading(true);
