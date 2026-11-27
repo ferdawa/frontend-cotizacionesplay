@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   RefreshCw,
   TrendingDown,
@@ -18,10 +18,29 @@ function App() {
   const [error, setError] = useState(null);
   const [cooldowns, setCooldowns] = useState({}); // Cooldowns por juego: { gameId: timestamp }
 
+  const fetchGames = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      const response = await axios.get(`${API_URL}/api/games`);
+      setGames(response.data.data);
+
+      if (response.data.data.length > 0 && !selectedGame) {
+        setSelectedGame(response.data.data[0]);
+      }
+    } catch (err) {
+      setError("Error al cargar los juegos. ¿Está el backend corriendo?");
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  }, [selectedGame]);
+
   // Cargar juegos al inicio
   useEffect(() => {
     fetchGames();
-  }, []);
+  }, [fetchGames]);
 
   // Actualizar cooldowns cada segundo
   useEffect(() => {
@@ -49,25 +68,6 @@ function App() {
     return () => clearInterval(interval);
   }, [cooldowns]);
 
-  const fetchGames = async () => {
-    setLoading(true);
-    setError(null);
-
-    try {
-      const response = await axios.get(`${API_URL}/api/games`);
-      setGames(response.data.data);
-
-      if (response.data.data.length > 0 && !selectedGame) {
-        setSelectedGame(response.data.data[0]);
-      }
-    } catch (err) {
-      setError("Error al cargar los juegos. ¿Está el backend corriendo?");
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const updatePrices = async () => {
     if (!selectedGame || updating) return;
 
@@ -90,19 +90,36 @@ function App() {
       );
 
       if (response.data.success) {
-        // Actualizar el juego seleccionado con los nuevos precios
-        const updatedGame = {
-          ...selectedGame,
-          prices: response.data.data.results.filter((r) => r.success),
-          lastUpdate: new Date().toISOString(),
-        };
+        const successfulResults = response.data.data.results.filter((r) => r.success);
+        const failedResults = response.data.data.results.filter((r) => !r.success);
 
-        setSelectedGame(updatedGame);
+        if (successfulResults.length === 0) {
+          // Todos los scrapers fallaron — mostrar error con detalles
+          const errorMessages = failedResults
+            .map((r) => `${r.store}: ${r.error || "Error desconocido"}`)
+            .join(" | ");
+          setError(`No se pudieron obtener precios. ${errorMessages}`);
+        } else {
+          // Al menos un scraper fue exitoso
+          if (failedResults.length > 0) {
+            const failedStores = failedResults.map((r) => r.store).join(", ");
+            setError(`Algunos precios no se pudieron obtener: ${failedStores}`);
+          }
 
-        // Actualizar en la lista de juegos
-        setGames(
-          games.map((g) => (g.id === selectedGame.id ? updatedGame : g))
-        );
+          // Actualizar el juego seleccionado con los nuevos precios
+          const updatedGame = {
+            ...selectedGame,
+            prices: successfulResults,
+            lastUpdate: new Date().toISOString(),
+          };
+
+          setSelectedGame(updatedGame);
+
+          // Actualizar en la lista de juegos
+          setGames(
+            games.map((g) => (g.id === selectedGame.id ? updatedGame : g))
+          );
+        }
 
         // Configurar cooldown SOLO para este juego
         setCooldowns((prev) => ({
