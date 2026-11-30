@@ -1,14 +1,83 @@
 import React, { useState, useEffect, useCallback } from "react";
-import {
-  RefreshCw,
-  TrendingDown,
-  ExternalLink,
-  Clock,
-  AlertCircle,
-} from "lucide-react";
+import { RefreshCw, TrendingDown, ExternalLink, Clock, AlertCircle } from "lucide-react";
 import axios from "axios";
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:3001";
+
+// Borde de tarjeta de precio según plataforma (sin verde especial para el mas barato)
+function platformBorderClass(platform) {
+  if (!platform) return "border-zinc-700";
+  const p = platform.toUpperCase();
+  if (p === "PS5") return "border-zinc-600";
+  if (p === "PS4") return "border-[#003791]/60";
+  return "border-zinc-700";
+}
+
+// Badge de plataforma: PS5 usa SVG real, PS4 usa texto con fondo azul
+function PlatformBadge({ platform, className = "" }) {
+  if (!platform) return null;
+  const p = platform.toUpperCase();
+
+  if (p === "PS5") {
+    return (
+      <span className={`inline-flex items-center ${className}`}>
+        <img
+          src="/static/logos/ps5logo.svg"
+          alt="PS5"
+          className="h-4 w-auto"
+          style={{ filter: "invert(1)" }}
+        />
+      </span>
+    );
+  }
+
+  if (p === "PS4") {
+    return (
+      <span
+        className={`inline-block px-2 py-0.5 rounded text-xs font-bold bg-[#003791] text-white ${className}`}
+      >
+        PS4
+      </span>
+    );
+  }
+
+  return (
+    <span
+      className={`inline-block px-2 py-0.5 rounded text-xs font-bold bg-zinc-700 text-zinc-200 ${className}`}
+    >
+      {platform}
+    </span>
+  );
+}
+
+export function normalizePriceOffers(prices) {
+  if (!Array.isArray(prices)) return [];
+
+  const offers = [];
+
+  prices.forEach((entry) => {
+    if (!entry) return;
+
+    if (Array.isArray(entry.results)) {
+      entry.results.forEach((item) => {
+        if (typeof item?.price === "number" && item.price > 0) {
+          offers.push({
+            ...item,
+            store: entry.store || item.store,
+            seller: item.seller || entry.store,
+          });
+        }
+      });
+      return;
+    }
+
+    if (typeof entry.price === "number" && entry.price > 0) {
+      offers.push(entry);
+    }
+  });
+
+  return offers.sort((a, b) => a.price - b.price);
+}
 
 function App() {
   const [games, setGames] = useState([]);
@@ -106,10 +175,14 @@ function App() {
             setError(`Algunos precios no se pudieron obtener: ${failedStores}`);
           }
 
+          const storesWithPrices = successfulResults.filter(
+            (r) => !Array.isArray(r.results) || r.results.length > 0
+          );
+
           // Actualizar el juego seleccionado con los nuevos precios
           const updatedGame = {
             ...selectedGame,
-            prices: successfulResults,
+            prices: storesWithPrices,
             lastUpdate: new Date().toISOString(),
           };
 
@@ -172,42 +245,46 @@ function App() {
     ? getRemainingCooldown(selectedGame.id)
     : null;
   const hasCooldown = remainingCooldown !== null;
+  const priceOffers = selectedGame
+    ? normalizePriceOffers(selectedGame.prices)
+    : [];
+  const lowestPrice = getLowestPrice(priceOffers)?.price ?? null;
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center">
-        <div className="text-white text-2xl">Cargando juegos...</div>
+      <div className="min-h-screen bg-zinc-950 flex items-center justify-center">
+        <div className="text-zinc-300 text-xl">Cargando juegos...</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 p-4 md:p-8">
+    <div className="min-h-screen bg-zinc-950 p-4 md:p-8">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="text-center mb-12">
           <h1 className="text-5xl font-bold text-white mb-4">
-            🎮 CotizacionesPlay
+            CotizacionesPlay
           </h1>
-          <p className="text-slate-300 text-lg">
+          <p className="text-zinc-400 text-lg">
             Compara precios de videojuegos PS4 y PS5 en Chile
           </p>
         </div>
 
         {/* Error global */}
         {error && (
-          <div className="bg-red-500/20 border border-red-500 rounded-lg p-4 mb-6 flex items-center gap-3">
-            <AlertCircle className="w-5 h-5 text-red-400" />
-            <p className="text-red-200">{error}</p>
+          <div className="bg-red-950 border border-red-700 rounded-lg p-4 mb-6 flex items-center gap-3">
+            <AlertCircle className="w-5 h-5 text-red-400 shrink-0" />
+            <p className="text-red-300">{error}</p>
           </div>
         )}
 
         {/* Selector de juegos */}
-        <div className="bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 mb-8 border border-slate-700">
-          <h2 className="text-2xl font-semibold text-white mb-4">
+        <div className="bg-zinc-900 rounded-xl p-6 mb-8 border border-zinc-800">
+          <h2 className="text-xl font-semibold text-white mb-4">
             Selecciona un juego
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-4">
             {games.map((game) => {
               const gameCooldown = getRemainingCooldown(game.id);
               const isSelected = selectedGame?.id === game.id;
@@ -216,29 +293,30 @@ function App() {
                 <button
                   key={game.id}
                   onClick={() => setSelectedGame(game)}
-                  className={`p-4 rounded-xl transition-all relative ${
+                  className={`p-3 rounded-lg transition-all relative text-left ${
                     isSelected
-                      ? "bg-purple-600 border-2 border-purple-400 transform scale-105"
-                      : "bg-slate-700/50 border-2 border-transparent hover:border-slate-500"
+                      ? "bg-zinc-700 border-2 border-zinc-400"
+                      : "bg-zinc-800 border-2 border-transparent hover:border-zinc-600"
                   }`}
                 >
                   {gameCooldown && (
-                    <div className="absolute top-2 right-2 bg-orange-500 text-white text-xs px-2 py-1 rounded-full flex items-center gap-1">
+                    <div className="absolute top-2 right-2 bg-orange-600 text-white text-xs px-2 py-1 rounded flex items-center gap-1 z-10">
                       <Clock className="w-3 h-3" />
                       {gameCooldown}
                     </div>
                   )}
-                  <img
-                    src={game.image}
-                    alt={game.name}
-                    className="w-full h-48 object-cover rounded-lg mb-3"
-                  />
-                  <h3 className="text-white font-semibold text-sm">
+                  {/* Imagen con aspect-ratio de caratula de videojuego (2:3) */}
+                  <div className="w-full aspect-[2/3] mb-3 overflow-hidden rounded">
+                    <img
+                      src={game.image}
+                      alt={game.name}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <h3 className="text-white font-semibold text-sm leading-tight mb-2">
                     {game.name}
                   </h3>
-                  <span className="inline-block mt-2 px-3 py-1 bg-slate-600 rounded-full text-xs text-slate-200">
-                    {game.platform}
-                  </span>
+                  <PlatformBadge platform={game.platform} />
                 </button>
               );
             })}
@@ -247,24 +325,27 @@ function App() {
 
         {selectedGame && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Panel de control */}
+            {/* Panel lateral con caratula y boton */}
             <div className="lg:col-span-1">
-              <div className="bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700 sticky top-8">
-                <img
-                  src={selectedGame.image}
-                  alt={selectedGame.name}
-                  className="w-full rounded-xl mb-4"
-                />
-                <h2 className="text-2xl font-bold text-white mb-2">
+              <div className="bg-zinc-900 rounded-xl p-6 border border-zinc-800 sticky top-8">
+                {/* Caratula grande con aspect-ratio 2:3 */}
+                <div className="w-full aspect-[2/3] mb-4 overflow-hidden rounded-lg">
+                  <img
+                    src={selectedGame.image}
+                    alt={selectedGame.name}
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <h2 className="text-xl font-bold text-white mb-1">
                   {selectedGame.name}
                 </h2>
-                <p className="text-slate-400 mb-4">{selectedGame.platform}</p>
+                <PlatformBadge platform={selectedGame.platform} className="mb-4" />
 
                 {selectedGame.lastUpdate && (
-                  <div className="mb-4 flex items-center gap-2 text-slate-400 text-sm">
-                    <Clock className="w-4 h-4" />
+                  <div className="mb-4 flex items-center gap-2 text-zinc-500 text-xs">
+                    <Clock className="w-3 h-3" />
                     <span>
-                      Última actualización:{" "}
+                      Actualizado:{" "}
                       {new Date(selectedGame.lastUpdate).toLocaleTimeString(
                         "es-CL"
                       )}
@@ -275,14 +356,14 @@ function App() {
                 <button
                   onClick={updatePrices}
                   disabled={updating || hasCooldown}
-                  className={`w-full py-3 px-4 rounded-lg font-semibold flex items-center justify-center gap-2 transition-all ${
+                  className={`w-full py-3 px-4 rounded-lg font-semibold flex items-center justify-center gap-2 transition-all border ${
                     updating || hasCooldown
-                      ? "bg-slate-600 cursor-not-allowed text-slate-400"
-                      : "bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white"
+                      ? "bg-zinc-800 border-zinc-700 cursor-not-allowed text-zinc-500"
+                      : "bg-zinc-800 border-zinc-600 hover:bg-zinc-700 hover:border-zinc-500 text-white"
                   }`}
                 >
                   <RefreshCw
-                    className={`w-5 h-5 ${updating ? "animate-spin" : ""}`}
+                    className={`w-4 h-4 ${updating ? "animate-spin" : ""}`}
                   />
                   {updating
                     ? "Actualizando..."
@@ -293,106 +374,129 @@ function App() {
               </div>
             </div>
 
-            {/* Comparación de precios */}
+            {/* Comparacion de precios */}
             <div className="lg:col-span-2">
-              {selectedGame.prices && selectedGame.prices.length > 0 ? (
+              {priceOffers.length > 0 ? (
                 <>
-                  <div className="bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700 mb-6">
-                    <h3 className="text-2xl font-bold text-white mb-6">
+                  <div className="bg-zinc-900 rounded-xl p-6 border border-zinc-800 mb-6">
+                    <h3 className="text-xl font-bold text-white mb-5">
                       Precios actuales
                     </h3>
 
-                    <div className="space-y-4">
-                      {selectedGame.prices.map((priceInfo, idx) => {
-                        const isLowest =
-                          getLowestPrice(selectedGame.prices)?.price ===
-                          priceInfo.price;
+                    <div className="space-y-3">
+                      {priceOffers.map((priceInfo, idx) => {
+                        const isLowest = lowestPrice === priceInfo.price;
+                        const isUsed =
+                          priceInfo.condition === "used" ||
+                          priceInfo.conditionLabel === "Usado";
+                        const isRefurbished =
+                          !isUsed && priceInfo.condition === "refurbished";
 
-                        return (
-                          <div
-                            key={idx}
-                            className={`p-6 rounded-xl border-2 transition-all ${
-                              isLowest
-                                ? "bg-green-900/20 border-green-500"
-                                : "bg-slate-700/30 border-slate-600"
-                            }`}
-                          >
-                            <div className="flex items-center justify-between mb-3">
-                              <div>
-                                <h4 className="text-xl font-semibold text-white flex items-center gap-2 capitalize">
+                        const borderClass = platformBorderClass(
+                          selectedGame.platform
+                        );
+
+                        const cardContent = (
+                          <div className="flex items-start justify-between gap-4">
+                            <div className="flex-1 min-w-0">
+                              <div className="flex flex-wrap items-center gap-2 mb-1">
+                                {/* Nombre de tienda en azul PlayStation */}
+                                <span className="text-lg font-semibold text-[#0070d1] capitalize">
                                   {priceInfo.store}
-                                  {isLowest && (
-                                    <span className="px-2 py-1 bg-green-500 text-white text-xs rounded-full flex items-center gap-1">
-                                      <TrendingDown className="w-3 h-3" />
-                                      Mejor precio
-                                    </span>
-                                  )}
-                                </h4>
-                                {priceInfo.seller && (
-                                  <p className="text-slate-400 text-sm mt-1">
-                                    Vendedor: {priceInfo.seller}
-                                  </p>
+                                </span>
+                                {isLowest && (
+                                  <span className="px-2 py-0.5 bg-green-700 text-green-100 text-xs font-semibold rounded flex items-center gap-1">
+                                    <TrendingDown className="w-3 h-3" />
+                                    Mejor precio
+                                  </span>
+                                )}
+                                {isUsed && (
+                                  <span className="px-2 py-0.5 bg-red-600 text-white text-xs font-semibold rounded">
+                                    {priceInfo.conditionLabel || "Usado"}
+                                  </span>
+                                )}
+                                {isRefurbished && (
+                                  <span className="px-2 py-0.5 bg-amber-600 text-white text-xs font-semibold rounded">
+                                    {priceInfo.conditionLabel || "Reacondicionado"}
+                                  </span>
                                 )}
                               </div>
-                              <div className="text-right">
-                                <p className="text-3xl font-bold text-white">
-                                  {formatPrice(priceInfo.price)}
+                              {priceInfo.name && (
+                                <p className="text-zinc-400 text-sm leading-snug mb-1 truncate">
+                                  {priceInfo.name}
                                 </p>
-                              </div>
+                              )}
+                              {priceInfo.seller && (
+                                <p className="text-zinc-500 text-xs">
+                                  Vendedor: {priceInfo.seller}
+                                </p>
+                              )}
+                              {priceInfo.url && (
+                                <span className="inline-flex items-center gap-1 text-zinc-500 group-hover:text-zinc-300 text-xs mt-2 transition-colors">
+                                  Ver en tienda
+                                  <ExternalLink className="w-3 h-3" />
+                                </span>
+                              )}
                             </div>
+                            <div className="text-right shrink-0">
+                              <p className="text-2xl font-bold text-white">
+                                {formatPrice(priceInfo.price)}
+                              </p>
+                            </div>
+                          </div>
+                        );
 
-                            <a
-                              href={priceInfo.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-2 text-purple-400 hover:text-purple-300 transition-colors"
-                            >
-                              Ver en tienda
-                              <ExternalLink className="w-4 h-4" />
-                            </a>
+                        const sharedClass = `group p-5 rounded-lg border-2 transition-all duration-150 ${borderClass} bg-zinc-800/60 hover:bg-zinc-700/80 hover:border-zinc-500 hover:scale-[1.01]`;
+
+                        return priceInfo.url ? (
+                          <a
+                            key={`${priceInfo.store || "store"}-${priceInfo.url || idx}`}
+                            href={priceInfo.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={`block no-underline ${sharedClass}`}
+                          >
+                            {cardContent}
+                          </a>
+                        ) : (
+                          <div
+                            key={`${priceInfo.store || "store"}-${priceInfo.name || idx}`}
+                            className={sharedClass}
+                          >
+                            {cardContent}
                           </div>
                         );
                       })}
                     </div>
                   </div>
 
-                  {/* Análisis */}
-                  {selectedGame.prices.length >= 2 && (
-                    <div className="bg-slate-800/50 backdrop-blur-sm rounded-2xl p-6 border border-slate-700">
-                      <h3 className="text-xl font-bold text-white mb-4">
-                        Análisis de precios
+                  {/* Analisis */}
+                  {priceOffers.length >= 2 && (
+                    <div className="bg-zinc-900 rounded-xl p-6 border border-zinc-800">
+                      <h3 className="text-lg font-bold text-white mb-4">
+                        Analisis de precios
                       </h3>
                       <div className="grid grid-cols-2 gap-4">
-                        <div className="bg-slate-700/50 p-4 rounded-lg">
-                          <p className="text-slate-400 text-sm mb-1">
+                        <div className="bg-zinc-800 p-4 rounded-lg">
+                          <p className="text-zinc-500 text-xs mb-1">
                             Diferencia
                           </p>
-                          <p className="text-2xl font-bold text-orange-400">
+                          <p className="text-xl font-bold text-orange-400">
                             {formatPrice(
-                              Math.max(
-                                ...selectedGame.prices.map((p) => p.price)
-                              ) -
-                                Math.min(
-                                  ...selectedGame.prices.map((p) => p.price)
-                                )
+                              Math.max(...priceOffers.map((p) => p.price)) -
+                                Math.min(...priceOffers.map((p) => p.price))
                             )}
                           </p>
                         </div>
-                        <div className="bg-slate-700/50 p-4 rounded-lg">
-                          <p className="text-slate-400 text-sm mb-1">
+                        <div className="bg-zinc-800 p-4 rounded-lg">
+                          <p className="text-zinc-500 text-xs mb-1">
                             Ahorro potencial
                           </p>
-                          <p className="text-2xl font-bold text-green-400">
+                          <p className="text-xl font-bold text-green-400">
                             {(
-                              ((Math.max(
-                                ...selectedGame.prices.map((p) => p.price)
-                              ) -
-                                Math.min(
-                                  ...selectedGame.prices.map((p) => p.price)
-                                )) /
-                                Math.max(
-                                  ...selectedGame.prices.map((p) => p.price)
-                                )) *
+                              ((Math.max(...priceOffers.map((p) => p.price)) -
+                                Math.min(...priceOffers.map((p) => p.price))) /
+                                Math.max(...priceOffers.map((p) => p.price))) *
                               100
                             ).toFixed(1)}
                             %
@@ -403,11 +507,11 @@ function App() {
                   )}
                 </>
               ) : (
-                <div className="bg-slate-800/50 backdrop-blur-sm rounded-2xl p-12 border border-slate-700 text-center">
-                  <p className="text-slate-400 text-lg mb-4">
-                    No hay precios disponibles aún
+                <div className="bg-zinc-900 rounded-xl p-12 border border-zinc-800 text-center">
+                  <p className="text-zinc-400 text-lg mb-2">
+                    Sin precios disponibles
                   </p>
-                  <p className="text-slate-500 text-sm">
+                  <p className="text-zinc-600 text-sm">
                     Haz clic en "Actualizar Precios" para obtener los precios
                     actuales
                   </p>
