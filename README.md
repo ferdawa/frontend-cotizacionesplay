@@ -141,6 +141,19 @@ El proyecto usa Tailwind CSS 3 con configuración personalizada. Para modificar 
 
 ## 🚀 Deployment
 
+### Cloudflare Pages
+
+En la configuración de builds de Cloudflare Pages usa:
+
+- **Framework preset:** Create React App
+- **Build command:** `npm run build`
+- **Build output directory:** `build`
+- **Root directory:** `/` (si este repositorio contiene solo el frontend)
+
+En **Settings → Environment variables**, agrega `REACT_APP_API_URL` con la URL pública de tu backend, por ejemplo `https://tu-api.example.com`. Configúrala para los entornos **Production** y **Preview** que vayas a utilizar.
+
+Create React App inyecta las variables `REACT_APP_*` durante el build: el valor queda incluido en los archivos JavaScript generados y no se puede cambiar sin volver a compilar. El nombre debe escribirse exactamente como `REACT_APP_API_URL`; `react_app_api_url` en minúsculas no será reconocido.
+
 ### Netlify
 
 1. Conecta tu repositorio a Netlify
