@@ -45,7 +45,7 @@ REACT_APP_API_URL=http://localhost:3001
 Para producción, usa la URL de tu API desplegada:
 
 ```env
-REACT_APP_API_URL=https://tu-api.render.com
+REACT_APP_API_URL=https://backend-cotizacionesplay-fklg.onrender.com
 ```
 
 4. Inicia el servidor de desarrollo:
@@ -90,7 +90,9 @@ frontend-cotizacionesplay/
 │   ├── index.js          # Punto de entrada
 │   ├── index.css         # Estilos globales + Tailwind
 │   └── logo.svg          # Logo de React
-├── .env                  # Variables de entorno
+├── .env                  # Variables de entorno locales
+├── .env.production       # URL del backend para producción
+├── wrangler.jsonc        # Configuración de Cloudflare Workers
 ├── package.json
 └── tailwind.config.js    # Configuración de Tailwind CSS
 ```
@@ -131,9 +133,9 @@ frontend-cotizacionesplay/
 
 ### Variables de Entorno
 
-| Variable            | Descripción         | Valor por defecto       |
-| ------------------- | ------------------- | ----------------------- |
-| `REACT_APP_API_URL` | URL del backend API | `http://localhost:3001` |
+| Variable            | Descripción         | Desarrollo | Producción |
+| ------------------- | ------------------- | ---------- | ---------- |
+| `REACT_APP_API_URL` | URL del backend API | `http://localhost:3001` | `https://backend-cotizacionesplay-fklg.onrender.com` |
 
 ### Tailwind CSS
 
@@ -141,18 +143,20 @@ El proyecto usa Tailwind CSS 3 con configuración personalizada. Para modificar 
 
 ## 🚀 Deployment
 
-### Cloudflare Pages
+### Cloudflare Workers y Render
 
-En la configuración de builds de Cloudflare Pages usa:
+El frontend está publicado como **Cloudflare Worker con Static Assets** en [frontend-cotizacionesplay.mrlokendero.workers.dev](https://frontend-cotizacionesplay.mrlokendero.workers.dev). La API backend está desplegada en Render en [backend-cotizacionesplay-fklg.onrender.com](https://backend-cotizacionesplay-fklg.onrender.com).
 
-- **Framework preset:** Create React App
-- **Build command:** `npm run build`
-- **Build output directory:** `build`
-- **Root directory:** `/` (si este repositorio contiene solo el frontend)
+La configuración de [wrangler.jsonc](./wrangler.jsonc) sirve la carpeta `build/` como assets estáticos. Para generar el build y desplegarlo con Wrangler:
 
-En **Settings → Environment variables**, agrega `REACT_APP_API_URL` con la URL pública de tu backend, por ejemplo `https://tu-api.example.com`. Configúrala para los entornos **Production** y **Preview** que vayas a utilizar.
+```bash
+npm run build
+wrangler deploy
+```
 
-Create React App inyecta las variables `REACT_APP_*` durante el build: el valor queda incluido en los archivos JavaScript generados y no se puede cambiar sin volver a compilar. El nombre debe escribirse exactamente como `REACT_APP_API_URL`; `react_app_api_url` en minúsculas no será reconocido.
+`.env.production` define `REACT_APP_API_URL` con la URL de Render para los builds de producción. Si el build se ejecuta en Cloudflare Workers Builds, configura también esa variable en el entorno de **build** con el mismo valor. No basta con definirla como variable de ejecución del Worker: Create React App la incorpora al bundle al compilar. Cualquier cambio de URL requiere un nuevo build y despliegue.
+
+El backend ya tiene CORS habilitado para permitir las solicitudes del frontend. La URL pública de la API se puede comprobar en `/` y los datos en `/api/games`.
 
 ### Netlify
 
