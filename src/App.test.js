@@ -22,6 +22,21 @@ test("renders loading screen initially", () => {
   expect(loadingText).toBeInTheDocument();
 });
 
+test("shows a title fallback when a game has no cover image", async () => {
+  axios.get.mockResolvedValue({
+    data: {
+      data: [{ id: 7, name: "Marvel's Wolverine", platform: "PS5" }],
+    },
+  });
+
+  render(<App />);
+
+  const fallbackCovers = await screen.findAllByRole("img", {
+      name: "Portada no disponible: Marvel's Wolverine",
+  });
+  expect(fallbackCovers).toHaveLength(2);
+});
+
 test("normalizePriceOffers flattens nested store results and sorts by price", () => {
   const offers = normalizePriceOffers([
     {

@@ -50,6 +50,37 @@ function PlatformBadge({ platform, className = "" }) {
   );
 }
 
+function GameCover({ game, className = "" }) {
+  const [imageUnavailable, setImageUnavailable] = useState(false);
+
+  return (
+    <div className={`overflow-hidden rounded ${className}`}>
+      {game.image && !imageUnavailable ? (
+        <img
+          src={game.image}
+          alt={game.name}
+          className="w-full h-full object-cover"
+          onError={() => setImageUnavailable(true)}
+        />
+      ) : (
+        <div
+          role="img"
+          aria-label={`Portada no disponible: ${game.name}`}
+          className="w-full h-full bg-gradient-to-br from-zinc-800 via-zinc-950 to-red-950 p-5 flex flex-col justify-between"
+        >
+          <span className="text-xs font-bold tracking-widest text-zinc-400">
+            {game.platform}
+          </span>
+          <span className="text-xl font-bold leading-tight text-white break-words">
+            {game.name}
+          </span>
+          <span className="text-xs text-zinc-500">Imagen no disponible</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function normalizePriceOffers(prices) {
   if (!Array.isArray(prices)) return [];
 
@@ -305,14 +336,7 @@ function App() {
                       {gameCooldown}
                     </div>
                   )}
-                  {/* Imagen con aspect-ratio de caratula de videojuego (2:3) */}
-                  <div className="w-full aspect-[2/3] mb-3 overflow-hidden rounded">
-                    <img
-                      src={game.image}
-                      alt={game.name}
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
+                  <GameCover game={game} className="w-full aspect-[2/3] mb-3" />
                   <h3 className="text-white font-semibold text-sm leading-tight mb-2">
                     {game.name}
                   </h3>
@@ -329,13 +353,10 @@ function App() {
             <div className="lg:col-span-1">
               <div className="bg-zinc-900 rounded-xl p-6 border border-zinc-800 sticky top-8">
                 {/* Caratula grande con aspect-ratio 2:3 */}
-                <div className="w-full aspect-[2/3] mb-4 overflow-hidden rounded-lg">
-                  <img
-                    src={selectedGame.image}
-                    alt={selectedGame.name}
-                    className="w-full h-full object-cover"
-                  />
-                </div>
+                <GameCover
+                  game={selectedGame}
+                  className="w-full aspect-[2/3] mb-4 rounded-lg"
+                />
                 <h2 className="text-xl font-bold text-white mb-1">
                   {selectedGame.name}
                 </h2>
