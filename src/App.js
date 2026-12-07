@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { RefreshCw, TrendingDown, ExternalLink, Clock, AlertCircle } from "lucide-react";
 import axios from "axios";
+import PriceHistorySection from "./PriceHistorySection";
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:3001";
 
@@ -117,6 +118,10 @@ function App() {
   const [updating, setUpdating] = useState(false);
   const [error, setError] = useState(null);
   const [cooldowns, setCooldowns] = useState({}); // Cooldowns por juego: { gameId: timestamp }
+  const [historyData, setHistoryData] = useState(null);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState(null);
+  const [historyDays, setHistoryDays] = useState(30);
 
   const fetchGames = useCallback(async () => {
     setLoading(true);
@@ -124,10 +129,21 @@ function App() {
 
     try {
       const response = await axios.get(`${API_URL}/api/games`);
-      setGames(response.data.data);
+      const fetchedGames = response.data.data || [];
+      setGames(fetchedGames);
 
-      if (response.data.data.length > 0 && !selectedGame) {
-        setSelectedGame(response.data.data[0]);
+      const initialCooldowns = {};
+      fetchedGames.forEach((g) => {
+        if (g.nextUpdateAvailable && new Date(g.nextUpdateAvailable) > new Date()) {
+          initialCooldowns[g.id] = g.nextUpdateAvailable;
+        }
+      });
+      if (Object.keys(initialCooldowns).length > 0) {
+        setCooldowns((prev) => ({ ...initialCooldowns, ...prev }));
+      }
+
+      if (fetchedGames.length > 0) {
+        setSelectedGame((prev) => prev || fetchedGames[0]);
       }
     } catch (err) {
       setError("Error al cargar los juegos. ¿Está el backend corriendo?");
@@ -135,12 +151,61 @@ function App() {
     } finally {
       setLoading(false);
     }
-  }, [selectedGame]);
+  }, []);
+
+  const fetchGameHistory = useCallback(async (gameId, days) => {
+    if (!gameId) return null;
+    const params = { limit: 500, order: "asc" };
+    if (days) params.days = days;
+
+    const response = await axios.get(`${API_URL}/api/games/${gameId}/history`, {
+      params,
+    });
+    const payload = response?.data?.data;
+    if (payload && !Array.isArray(payload)) {
+      return payload;
+    }
+    return { history: [], summary: null };
+  }, []);
 
   // Cargar juegos al inicio
   useEffect(() => {
     fetchGames();
   }, [fetchGames]);
+
+  // Cargar historial al cambiar de juego o rango de días
+  useEffect(() => {
+    if (!selectedGame?.id) {
+      setHistoryData(null);
+      return undefined;
+    }
+
+    let cancelled = false;
+    setHistoryLoading(true);
+    setHistoryError(null);
+
+    fetchGameHistory(selectedGame.id, historyDays)
+      .then((payload) => {
+        if (!cancelled) {
+          setHistoryData(payload);
+        }
+      })
+      .catch((err) => {
+        if (!cancelled) {
+          setHistoryError("No se pudo cargar el historial de precios.");
+          console.error(err);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) {
+          setHistoryLoading(false);
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedGame?.id, historyDays, fetchGameHistory]);
 
   // Actualizar cooldowns cada segundo
   useEffect(() => {
@@ -223,6 +288,11 @@ function App() {
           setGames(
             games.map((g) => (g.id === selectedGame.id ? updatedGame : g))
           );
+
+          // Refrescar historial con el nuevo snapshot guardado
+          fetchGameHistory(selectedGame.id, historyDays)
+            .then((payload) => setHistoryData(payload))
+            .catch(() => {});
         }
 
         // Configurar cooldown SOLO para este juego
@@ -348,7 +418,8 @@ function App() {
         </div>
 
         {selectedGame && (
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Panel lateral con caratula y boton */}
             <div className="lg:col-span-1">
               <div className="bg-zinc-900 rounded-xl p-6 border border-zinc-800 sticky top-8">
@@ -540,6 +611,17 @@ function App() {
               )}
             </div>
           </div>
+
+            <PriceHistorySection
+              game={selectedGame}
+              historyData={historyData}
+              loading={historyLoading}
+              error={historyError}
+              days={historyDays}
+              onDaysChange={setHistoryDays}
+              formatPrice={formatPrice}
+            />
+          </>
         )}
       </div>
     </div>

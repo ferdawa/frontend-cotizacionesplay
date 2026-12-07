@@ -1,6 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import axios from "axios";
 import App, { normalizePriceOffers } from "./App";
+import { aggregateHistoryByDay } from "./PriceHistorySection";
 
 jest.mock("axios", () => ({
   __esModule: true,
@@ -116,4 +117,109 @@ test("renders red Usado badge for used offers", async () => {
   expect(screen.getByText("[Usado] Ghost Of Yotei")).toBeInTheDocument();
   expect(screen.getByText("Juego PS5 Ghost of Yotei")).toBeInTheDocument();
   expect(screen.getAllByText("Usado")).toHaveLength(1);
+});
+
+test("aggregateHistoryByDay agrupa múltiples tiendas por día y calcula el mínimo diario", () => {
+  const daily = aggregateHistoryByDay([
+    {
+      id: 1,
+      store: "falabella",
+      bestPrice: 69990,
+      bestNewPrice: 69990,
+      condition: "new",
+      recordedAt: "2026-12-01T14:00:00.000Z",
+    },
+    {
+      id: 2,
+      store: "paris",
+      bestPrice: 59990,
+      bestNewPrice: 59990,
+      condition: "new",
+      recordedAt: "2026-12-01T18:00:00.000Z",
+    },
+    {
+      id: 3,
+      store: "paris",
+      bestPrice: 49990,
+      bestNewPrice: 49990,
+      condition: "new",
+      recordedAt: "2026-12-03T15:00:00.000Z",
+    },
+  ]);
+
+  expect(daily).toHaveLength(2);
+  expect(daily[0].minPrice).toBe(59990);
+  expect(daily[0].bestEntry.store).toBe("paris");
+  expect(daily[0].stores.map((s) => s.store)).toEqual(["paris", "falabella"]);
+  expect(daily[1].minPrice).toBe(49990);
+});
+
+test("muestra y actualiza el historial de precios al seleccionar un juego", async () => {
+  axios.get.mockImplementation((url) => {
+    if (url.endsWith("/api/games")) {
+      return Promise.resolve({
+        data: {
+          data: [
+            { id: 1, name: "Ghost of Yotei", platform: "PS5", prices: [], lastUpdate: null },
+            { id: 2, name: "Spider-Man 2", platform: "PS5", prices: [], lastUpdate: null },
+          ],
+        },
+      });
+    }
+
+    if (url.includes("/api/games/2/history")) {
+      return Promise.resolve({
+        data: {
+          data: {
+            gameId: 2,
+            summary: { currentBestPrice: 26990 },
+            history: [
+              {
+                id: 10,
+                store: "sniper",
+                bestPrice: 64990,
+                bestNewPrice: 64990,
+                condition: "new",
+                recordedAt: "2026-12-01T15:00:00.000Z",
+              },
+              {
+                id: 11,
+                store: "paris",
+                bestPrice: 26990,
+                bestNewPrice: 26990,
+                condition: "new",
+                bestOfferUrl: "https://www.paris.cl/sm2",
+                recordedAt: "2026-12-05T15:00:00.000Z",
+              },
+            ],
+          },
+        },
+      });
+    }
+
+    return Promise.resolve({
+      data: {
+        data: {
+          gameId: 1,
+          summary: { currentBestPrice: null },
+          history: [],
+        },
+      },
+    });
+  });
+
+  render(<App />);
+
+  await screen.findByText(/Aún no hay historial registrado/i);
+
+  fireEvent.click(screen.getByRole("button", { name: /Spider-Man 2/i }));
+
+  expect(
+    await screen.findByRole("img", {
+      name: "Gráfico de evolución diaria de precios",
+    })
+  ).toBeInTheDocument();
+  expect(screen.getByText("Mínimo histórico")).toBeInTheDocument();
+  expect(screen.getByText("Máximo histórico")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "paris" })).toBeInTheDocument();
 });
