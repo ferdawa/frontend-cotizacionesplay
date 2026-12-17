@@ -1,253 +1,106 @@
 # 🎮 CotizacionesPlay - Frontend
 
-Aplicación web React para comparar precios de videojuegos PS4 y PS5 en tiendas chilenas. Interfaz moderna y responsive que consume la API de CotizacionesPlay.
+Aplicación web en React 19 + Tailwind CSS 3 para comparar precios e historial diario de videojuegos PS4/PS5 en tiendas chilenas. Consume la API de `../backend-cotizacionesplay`.
 
-## 📋 Características
+> **Guía rápida para agentes de IA:** este README describe la estructura real actual del frontend, su integración con el backend, convenciones de UI y comandos de prueba/build.
 
-- ✨ **Diseño Moderno**: UI con gradientes, glassmorphism y animaciones suaves usando Tailwind CSS
-- 🎯 **Comparación de Precios**: Visualiza y compara precios de múltiples tiendas en tiempo real
-- ⏱️ **Sistema de Cooldown**: Contador en tiempo real para próximas actualizaciones
-- 📊 **Análisis Automático**: Muestra diferencias de precio y ahorro potencial
-- 🏆 **Mejor Precio Destacado**: Identifica automáticamente la mejor oferta
-- 📱 **Responsive**: Optimizado para desktop, tablet y móvil
-- 🔗 **Enlaces Directos**: Acceso rápido a las páginas de las tiendas
+---
 
-## 🚀 Instalación
+## 🧠 Contexto arquitectónico para agentes IA
 
-### Requisitos
+1. **Punto de entrada de estado y datos ([`src/App.js`](src/App.js))**:
+   - Configura `API_URL = process.env.REACT_APP_API_URL || "http://localhost:3001"`.
+   - Al montar, llama `GET ${API_URL}/api/games` e inicializa tanto `games` / `selectedGame` como `cooldowns` persistidos desde `game.nextUpdateAvailable`.
+   - Al seleccionar un juego (o cambiar `historyDays` o tras actualizar precios), llama `GET ${API_URL}/api/games/:id/history` con `{ limit: 500, order: "asc", days }` (cancelando respuestas obsoletas si el usuario cambia rápido de juego).
+   - `normalizePriceOffers(prices)` aplana `prices` (soporta tanto objetos anidados `{ store, results: [...] }` del backend actual como ofertas planas) y ordena de menor a mayor precio.
+   - `GameCover` muestra la carátula y un fallback estilizado con título y plataforma si `game.image` falta o falla `onError`.
+   - Al pulsar **Actualizar Precios**, llama `POST ${API_URL}/api/games/:id/update`, actualiza precios en estado, maneja errores parciales por tienda y `429` de cooldown, y refresca el historial.
+2. **Historial de precios por día ([`src/PriceHistorySection.js`](src/PriceHistorySection.js))**:
+   - Se renderiza debajo del bloque de carátula y precios actuales.
+   - `aggregateHistoryByDay(entries)` agrupa los registros por día calendario local (`YYYY-MM-DD`), calcula el mínimo diario global, el mínimo nuevo y el mínimo por tienda en cada día.
+   - Incluye selectores de rango (`7 días`, `30 días`, `90 días`, `Todo`), filtro dinámico por tienda, 4 tarjetas KPI (**Mínimo histórico**, **Mínimo nuevo**, **Máximo histórico**, **Mejor actual**), gráfico SVG interactivo con hover (`DailyPriceChart`, sin librerías externas) y lista cronológica inversa por día con variación respecto al día anterior.
+3. **Tema visual y badges**:
+   - Paleta oscura `zinc-950` / `zinc-900` / `zinc-800` con acento azul PlayStation (`#0070d1` / `#38bdf8`).
+   - Badges de condición: `Usado` (`bg-red-600 text-white`) y `Reacondicionado` (`bg-amber-600 text-white`).
+   - Badges de plataforma: SVG para `PS5` (`/static/logos/ps5logo.svg`), badge azul `#003791` para `PS4`.
+4. **Compatibilidad con mocks en tests**:
+   - En [`src/App.js`](src/App.js), `fetchGameHistory` verifica `payload && !Array.isArray(payload)` para no romperse cuando tests simples mockean `axios.get` devolviendo siempre `{ data: { data: [...] } }`.
 
-- Node.js 16 o superior
-- npm o yarn
-- Backend de CotizacionesPlay corriendo (ver repositorio backend)
+---
 
-### Pasos
+## 📋 Requisitos y Variables de Entorno
 
-1. Clona el repositorio:
+- **Node.js 18+** y **npm**
+- Backend corriendo en local o producción.
+
+| Variable | Descripción | Desarrollo (`.env`) | Producción (`.env.production`) |
+| --- | --- | --- | --- |
+| `REACT_APP_API_URL` | URL base de la API backend | `http://localhost:3001` | `https://backend-cotizacionesplay-fklg.onrender.com` |
+
+> **Importante (Create React App):** `REACT_APP_API_URL` se incrusta en tiempo de build (`npm run build`). Si cambia la URL del backend en producción, es obligatorio actualizar `.env.production` (y la variable de build en Cloudflare Workers Builds si aplica) y recompilar.
+
+---
+
+## 🚀 Comandos
 
 ```bash
-git clone <url-del-repositorio>
-cd frontend-cotizacionesplay
-```
-
-2. Instala las dependencias:
-
-```bash
+# Instalar dependencias
 npm install
-```
 
-3. Configura las variables de entorno:
-   Crea un archivo `.env` en la raíz del proyecto:
-
-```env
-REACT_APP_API_URL=http://localhost:3001
-```
-
-Para producción, usa la URL de tu API desplegada:
-
-```env
-REACT_APP_API_URL=https://backend-cotizacionesplay-fklg.onrender.com
-```
-
-4. Inicia el servidor de desarrollo:
-
-```bash
+# Desarrollo (http://localhost:3000)
 npm start
+
+# Ejecutar tests en modo no interactivo (recomendado para CI / agentes)
+# En PowerShell: $env:CI="true"; npm test -- --watchAll=false
+CI=true npm test -- --watchAll=false
+
+# Build de producción en ./build
+npm run build
 ```
 
-La aplicación estará disponible en `http://localhost:3000`
+---
 
-## 📜 Scripts Disponibles
+## 📁 Estructura del Proyecto
 
-### `npm start`
-
-Ejecuta la aplicación en modo desarrollo.  
-Abre [http://localhost:3000](http://localhost:3000) en tu navegador.
-
-La página se recargará automáticamente cuando hagas cambios.
-
-### `npm test`
-
-Ejecuta el test runner en modo interactivo.
-
-### `npm run build`
-
-Construye la aplicación para producción en la carpeta `build`.  
-Optimiza el build para mejor rendimiento.
-
-La construcción está minificada y los nombres de archivo incluyen hashes.
-
-## 🏗️ Estructura del Proyecto
-
-```
+```text
 frontend-cotizacionesplay/
+├── .env.example
+├── .env.production               # REACT_APP_API_URL para producción
+├── wrangler.jsonc                # Cloudflare Workers Static Assets (directory: "./build")
+├── tailwind.config.js
+├── package.json                  # React 19, react-scripts 5, axios, lucide-react, Tailwind 3
 ├── public/
-│   ├── index.html        # HTML principal
-│   ├── manifest.json     # PWA manifest
-│   └── favicon.ico       # Favicon
-├── src/
-│   ├── App.js            # Componente principal
-│   ├── App.css           # Estilos del componente principal
-│   ├── index.js          # Punto de entrada
-│   ├── index.css         # Estilos globales + Tailwind
-│   └── logo.svg          # Logo de React
-├── .env                  # Variables de entorno locales
-├── .env.production       # URL del backend para producción
-├── wrangler.jsonc        # Configuración de Cloudflare Workers
-├── package.json
-└── tailwind.config.js    # Configuración de Tailwind CSS
+│   ├── index.html
+│   ├── manifest.json
+│   └── static/
+│       ├── imagenes/             # Portadas locales referenciadas como /static/imagenes/*
+│       └── logos/                # ps5logo.svg
+└── src/
+    ├── index.js
+    ├── index.css                 # Directivas @tailwind
+    ├── App.js                    # Layout principal, selector, precios actuales y cooldowns
+    ├── PriceHistorySection.js    # aggregateHistoryByDay, gráfico SVG diario y tabla por día
+    ├── App.test.js               # Tests con Jest + React Testing Library (axios mockeado)
+    └── setupTests.js
 ```
 
-## 🎨 Tecnologías
+---
 
-- **React 19** - Biblioteca de UI
-- **Tailwind CSS 3** - Framework de CSS utility-first
-- **Axios** - Cliente HTTP para llamadas a la API
-- **Lucide React** - Iconos modernos
-- **React Scripts** - Tooling y configuración de Create React App
+## ☁️ Despliegue (Cloudflare Workers)
 
-## 🎯 Funcionalidades
-
-### Selector de Juegos
-
-- Grid responsive con todos los juegos disponibles
-- Imágenes de portada de alta calidad
-- Indicador visual de juego seleccionado
-- Badge de plataforma (PS4/PS5)
-- Temporizador de cooldown por juego
-
-### Panel de Comparación
-
-- Precios actuales de todas las tiendas
-- Resaltado del mejor precio
-- Enlaces directos a cada tienda
-- Timestamp de última actualización
-- Botón de actualización con cooldown
-
-### Análisis de Precios
-
-- Diferencia entre precio más alto y más bajo
-- Porcentaje de ahorro potencial
-- Visualización clara y colorida
-
-## 🔧 Configuración
-
-### Variables de Entorno
-
-| Variable            | Descripción         | Desarrollo | Producción |
-| ------------------- | ------------------- | ---------- | ---------- |
-| `REACT_APP_API_URL` | URL del backend API | `http://localhost:3001` | `https://backend-cotizacionesplay-fklg.onrender.com` |
-
-### Tailwind CSS
-
-El proyecto usa Tailwind CSS 3 con configuración personalizada. Para modificar la configuración, edita `tailwind.config.js`.
-
-## 🚀 Deployment
-
-### Cloudflare Workers y Render
-
-El frontend está publicado como **Cloudflare Worker con Static Assets** en [frontend-cotizacionesplay.mrlokendero.workers.dev](https://frontend-cotizacionesplay.mrlokendero.workers.dev). La API backend está desplegada en Render en [backend-cotizacionesplay-fklg.onrender.com](https://backend-cotizacionesplay-fklg.onrender.com).
-
-La configuración de [wrangler.jsonc](./wrangler.jsonc) sirve la carpeta `build/` como assets estáticos. Para generar el build y desplegarlo con Wrangler:
+El frontend se publica como **Cloudflare Worker con Static Assets** en <https://frontend-cotizacionesplay.mrlokendero.workers.dev>, sirviendo `./build` según [`wrangler.jsonc`](wrangler.jsonc):
 
 ```bash
 npm run build
-wrangler deploy
+npx wrangler deploy
 ```
 
-`.env.production` define `REACT_APP_API_URL` con la URL de Render para los builds de producción. Si el build se ejecuta en Cloudflare Workers Builds, configura también esa variable en el entorno de **build** con el mismo valor. No basta con definirla como variable de ejecución del Worker: Create React App la incorpora al bundle al compilar. Cualquier cambio de URL requiere un nuevo build y despliegue.
+## 🧪 Tests para agentes IA
 
-El backend ya tiene CORS habilitado para permitir las solicitudes del frontend. La URL pública de la API se puede comprobar en `/` y los datos en `/api/games`.
-
-### Netlify
-
-1. Conecta tu repositorio a Netlify
-2. Configura las variables de entorno:
-   - `REACT_APP_API_URL`: URL de tu API en producción
-3. Build command: `npm run build`
-4. Publish directory: `build`
-
-### Vercel
-
-1. Importa el proyecto en Vercel
-2. Configura la variable de entorno `REACT_APP_API_URL`
-3. Vercel detectará automáticamente que es un proyecto Create React App
-
-### Build Manual
-
-```bash
-npm run build
-```
-
-Esto generará una carpeta `build/` con los archivos estáticos optimizados que puedes servir con cualquier servidor web (nginx, Apache, etc.)
-
-## 🎨 Personalización
-
-### Colores
-
-Los colores principales se definen en las clases de Tailwind:
-
-- **Primario**: `purple-600` y `pink-600`
-- **Fondo**: `slate-900`
-- **Superficie**: `slate-800` con opacidad
-- **Texto**: `white` y `slate-300`
-- **Éxito**: `green-500`
-- **Advertencia**: `orange-500`
-- **Error**: `red-500`
-
-### Gradientes
-
-El gradiente principal es:
-
-```css
-bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900
-```
-
-Puedes modificarlo en `App.js` o crear tus propios gradientes personalizados.
-
-## 🐛 Troubleshooting
-
-### El backend no se conecta
-
-Verifica que:
-
-1. El backend esté corriendo en el puerto correcto
-2. La variable `REACT_APP_API_URL` esté configurada correctamente
-3. CORS esté habilitado en el backend
-
-### Estilos de Tailwind no se aplican
-
-1. Reinicia el servidor de desarrollo
-2. Verifica que `index.css` contenga las directivas de Tailwind:
-
-```css
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-```
-
-## 📱 Progressive Web App (PWA)
-
-El proyecto incluye un `manifest.json` básico. Para convertirlo en una PWA completa:
-
-1. Activa el service worker en `index.js`
-2. Personaliza el `manifest.json` con tus iconos y configuración
-3. Genera iconos en diferentes tamaños (192x192, 512x512)
+- Los tests unitarios viven en [`src/App.test.js`](src/App.test.js) y mockean `axios` por completo.
+- Al agregar endpoints o llamadas nuevas en `App.js`, asegurarse de usar `axios.get` / `axios.post` con manejo defensivo o actualizar los mocks en `App.test.js`.
+- Verificar siempre con `npm test -- --watchAll=false` (con `CI=true`) y `npm run build` antes de dar una tarea por terminada.
 
 ## 📄 Licencia
 
 ISC
-
-## 👥 Contribución
-
-1. Fork el proyecto
-2. Crea una rama para tu feature (`git checkout -b feature/nueva-funcionalidad`)
-3. Commit tus cambios (`git commit -am 'Agrega nueva funcionalidad'`)
-4. Push a la rama (`git push origin feature/nueva-funcionalidad`)
-5. Crea un Pull Request
-
-## 🔗 Enlaces Relacionados
-
-- [Repositorio Backend](../backend-cotizacionesplay)
-- [Documentación de React](https://react.dev/)
-- [Documentación de Tailwind CSS](https://tailwindcss.com/)
-- [Lucide Icons](https://lucide.dev/)

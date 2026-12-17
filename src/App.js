@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { RefreshCw, TrendingDown, ExternalLink, Clock, AlertCircle } from "lucide-react";
 import axios from "axios";
+import Catalog from "./Catalog";
 import PriceHistorySection from "./PriceHistorySection";
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:3001";
@@ -113,7 +114,17 @@ export function normalizePriceOffers(prices) {
 
 function App() {
   const [games, setGames] = useState([]);
-  const [selectedGame, setSelectedGame] = useState(null);
+  const [route, setRoute] = useState(window.location.hash);
+  const gameRoute = route.match(/^#\/juego\/(\d+)$/);
+  const selectedGame = gameRoute
+    ? games.find((game) => game.id === Number(gameRoute[1]))
+    : games[0];
+
+  useEffect(() => {
+    const followLink = () => setRoute(window.location.hash);
+    window.addEventListener("hashchange", followLink);
+    return () => window.removeEventListener("hashchange", followLink);
+  }, []);
   const [loading, setLoading] = useState(false);
   const [updating, setUpdating] = useState(false);
   const [error, setError] = useState(null);
@@ -142,9 +153,6 @@ function App() {
         setCooldowns((prev) => ({ ...initialCooldowns, ...prev }));
       }
 
-      if (fetchedGames.length > 0) {
-        setSelectedGame((prev) => prev || fetchedGames[0]);
-      }
     } catch (err) {
       setError("Error al cargar los juegos. ¿Está el backend corriendo?");
       console.error(err);
@@ -173,6 +181,13 @@ function App() {
     fetchGames();
   }, [fetchGames]);
 
+  const currentId = selectedGame?.id;
+  useEffect(() => {
+    if (!loading && route.startsWith("#/juego/") && currentId) {
+      document.getElementById("detalle")?.scrollIntoView?.();
+    }
+  }, [route, loading, currentId]);
+
   // Cargar historial al cambiar de juego o rango de días
   useEffect(() => {
     if (!selectedGame?.id) {
@@ -181,6 +196,7 @@ function App() {
     }
 
     let cancelled = false;
+    setHistoryData(null);
     setHistoryLoading(true);
     setHistoryError(null);
 
@@ -205,7 +221,7 @@ function App() {
     return () => {
       cancelled = true;
     };
-  }, [selectedGame?.id, historyDays, fetchGameHistory]);
+  }, [selectedGame?.id, selectedGame?.lastUpdate, historyDays, fetchGameHistory]);
 
   // Actualizar cooldowns cada segundo
   useEffect(() => {
@@ -282,17 +298,16 @@ function App() {
             lastUpdate: new Date().toISOString(),
           };
 
-          setSelectedGame(updatedGame);
-
-          // Actualizar en la lista de juegos
-          setGames(
-            games.map((g) => (g.id === selectedGame.id ? updatedGame : g))
-          );
-
-          // Refrescar historial con el nuevo snapshot guardado
-          fetchGameHistory(selectedGame.id, historyDays)
-            .then((payload) => setHistoryData(payload))
-            .catch(() => {});
+          updatedGame.priceTrend = null;
+          setGames((previous) => previous.map((game) =>
+            game.id === updatedGame.id ? updatedGame : game
+          ));
+          try {
+            const catalog = await axios.get(API_URL + "/api/games");
+            setGames(catalog.data.data);
+          } catch {
+            setError("Precios actualizados. No se pudo refrescar el catálogo.");
+          }
         }
 
         // Configurar cooldown SOLO para este juego
@@ -362,15 +377,12 @@ function App() {
   return (
     <div className="min-h-screen bg-zinc-950 p-4 md:p-8">
       <div className="max-w-7xl mx-auto">
-        {/* Header */}
-        <div className="text-center mb-12">
-          <h1 className="text-5xl font-bold text-white mb-4">
-            CotizacionesPlay
+        <header className="mb-7 flex items-center justify-between gap-4">
+          <h1 className="text-2xl md:text-4xl font-bold tracking-tight">
+            Cotizaciones<span className="text-sky-400">Play</span>
           </h1>
-          <p className="text-zinc-400 text-lg">
-            Compara precios de videojuegos PS4 y PS5 en Chile
-          </p>
-        </div>
+          <span className="text-xs text-zinc-400">Chile · CLP</span>
+        </header>
 
         {/* Error global */}
         {error && (
@@ -380,45 +392,15 @@ function App() {
           </div>
         )}
 
-        {/* Selector de juegos */}
-        <div className="bg-zinc-900 rounded-xl p-6 mb-8 border border-zinc-800">
-          <h2 className="text-xl font-semibold text-white mb-4">
-            Selecciona un juego
-          </h2>
-          <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            {games.map((game) => {
-              const gameCooldown = getRemainingCooldown(game.id);
-              const isSelected = selectedGame?.id === game.id;
-
-              return (
-                <button
-                  key={game.id}
-                  onClick={() => setSelectedGame(game)}
-                  className={`p-3 rounded-lg transition-all relative text-left ${
-                    isSelected
-                      ? "bg-zinc-700 border-2 border-zinc-400"
-                      : "bg-zinc-800 border-2 border-transparent hover:border-zinc-600"
-                  }`}
-                >
-                  {gameCooldown && (
-                    <div className="absolute top-2 right-2 bg-orange-600 text-white text-xs px-2 py-1 rounded flex items-center gap-1 z-10">
-                      <Clock className="w-3 h-3" />
-                      {gameCooldown}
-                    </div>
-                  )}
-                  <GameCover game={game} className="w-full aspect-[2/3] mb-3" />
-                  <h3 className="text-white font-semibold text-sm leading-tight mb-2">
-                    {game.name}
-                  </h3>
-                  <PlatformBadge platform={game.platform} />
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
+        <Catalog games={games} selectedId={gameRoute && currentId}
+          normalize={normalizePriceOffers} formatPrice={formatPrice}
+          GameCover={GameCover} PlatformBadge={PlatformBadge} />
+        {gameRoute && !selectedGame && games.length > 0 && (
+          <p role="alert">Este juego ya no está en el catálogo.</p>
+        )}
         {selectedGame && (
-          <>
+          <section id="detalle" className="scroll-mt-5">
+            <a href="#catalogo" className="inline-block mb-5 text-sky-400">← Volver al catálogo</a>
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Panel lateral con caratula y boton */}
             <div className="lg:col-span-1">
@@ -621,7 +603,7 @@ function App() {
               onDaysChange={setHistoryDays}
               formatPrice={formatPrice}
             />
-          </>
+          </section>
         )}
       </div>
     </div>

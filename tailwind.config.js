@@ -4,7 +4,7 @@ module.exports = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["Inter", "ui-sans-serif", "system-ui", "-apple-system", "sans-serif"],
+        sans: ['"Roboto Slab"', "ui-serif", "Georgia", "Cambria", '"Times New Roman"', "Times", "serif"],
       },
     },
   },

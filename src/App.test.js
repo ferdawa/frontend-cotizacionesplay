@@ -212,7 +212,7 @@ test("muestra y actualiza el historial de precios al seleccionar un juego", asyn
 
   await screen.findByText(/Aún no hay historial registrado/i);
 
-  fireEvent.click(screen.getByRole("button", { name: /Spider-Man 2/i }));
+  fireEvent.click(screen.getByRole("link", { name: /Spider-Man 2/i }));
 
   expect(
     await screen.findByRole("img", {
@@ -222,4 +222,33 @@ test("muestra y actualiza el historial de precios al seleccionar un juego", asyn
   expect(screen.getByText("Mínimo histórico")).toBeInTheDocument();
   expect(screen.getByText("Máximo histórico")).toBeInTheDocument();
   expect(screen.getByRole("button", { name: "paris" })).toBeInTheDocument();
+});
+
+test("permite buscar por alias, filtrar por presupuesto y guardar favoritos", async () => {
+  window.history.replaceState(null, "", "/");
+  localStorage.clear();
+  const games = [
+    { id: 1, name: "GTA 6", aliases: ["GTA VI"], platform: "PS5",
+      prices: [{ store: "Paris", price: 40000 }], priceTrend: { previous: 50000, minimum: 45000 } },
+    { id: 2, name: "Minecraft", platform: "PS4", prices: [{ store: "Paris", price: 20000 }] },
+  ];
+  axios.get.mockImplementation(async url => ({
+    data: { data: url.endsWith("/api/games") ? games : { history: [] } },
+  }));
+  const view = render(<App />);
+  expect(await screen.findByText("Ofertas destacadas")).toBeInTheDocument();
+  expect(screen.getAllByText("−20%")).toHaveLength(2);
+  expect(screen.getByText("Mínimo de 30 días")).toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText("Ordenar por"), { target: { value: "asc" } });
+  expect(screen.getAllByRole("article")[0]).toHaveTextContent("Minecraft");
+  fireEvent.change(screen.getByLabelText("Buscar juego"), { target: { value: "gta vi" } });
+  expect(screen.getAllByRole("article")).toHaveLength(1);
+  fireEvent.click(screen.getByLabelText(/Guardar en favoritos GTA/));
+  fireEvent.change(screen.getByLabelText("Precio máximo en pesos"), { target: { value: "30.000" } });
+  expect(screen.queryByRole("article")).toBeNull();
+  view.unmount();
+  render(<App />);
+  fireEvent.click(await screen.findByRole("button", { name: "Favoritos (1)" }));
+  expect(screen.getByRole("article")).toHaveTextContent("GTA 6");
+  expect(screen.getByRole("article").querySelector("a")).toHaveAttribute("href", "#/juego/1");
 });
