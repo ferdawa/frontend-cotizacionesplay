@@ -1,8 +1,10 @@
-# 🎮 CotizacionesPlay - Frontend
+# Cotizaciones Play · Frontend
 
-Aplicación web en React 19 + Tailwind CSS 3 para comparar precios e historial diario de videojuegos PS4/PS5 en tiendas chilenas. Consume la API de `../backend-cotizacionesplay`.
+Compara precios de juegos de PS4 y PS5 en tiendas chilenas. Busca por nombre o alias, filtra por plataforma y presupuesto, ordena por precio o descuento y guarda favoritos en tu navegador.
 
-> **Guía rápida para agentes de IA:** este README describe la estructura real actual del frontend, su integración con el backend, convenciones de UI y comandos de prueba/build.
+[Abre Cotizaciones Play](https://frontend-cotizacionesplay.mrlokendero.workers.dev) · [Repositorio del backend](https://github.com/ferdawa/backend-cotizacionesplay)
+
+El catálogo muestra el mejor precio disponible, su condición y la cantidad de tiendas con ofertas registradas. Cuando hay historial reciente comparable, las tarjetas de juegos nuevos muestran la variación respecto a la medición anterior y si el precio iguala o mejora el mínimo de 30 días. Cada juego tiene un enlace directo con el formato `/#/juego/<id>` y un historial filtrable por tienda y período.
 
 ---
 
@@ -10,20 +12,22 @@ Aplicación web en React 19 + Tailwind CSS 3 para comparar precios e historial d
 
 1. **Punto de entrada de estado y datos ([`src/App.js`](src/App.js))**:
    - Configura `API_URL = process.env.REACT_APP_API_URL || "http://localhost:3001"`.
-   - Al montar, llama `GET ${API_URL}/api/games` e inicializa tanto `games` / `selectedGame` como `cooldowns` persistidos desde `game.nextUpdateAvailable`.
+   - Al montar, llama `GET ${API_URL}/api/games` e carga el catálogo y los cooldowns de `game.nextUpdateAvailable`. La selección se deriva del enlace del juego o del primer juego del catálogo.
    - Al seleccionar un juego (o cambiar `historyDays` o tras actualizar precios), llama `GET ${API_URL}/api/games/:id/history` con `{ limit: 500, order: "asc", days }` (cancelando respuestas obsoletas si el usuario cambia rápido de juego).
    - `normalizePriceOffers(prices)` aplana `prices` (soporta tanto objetos anidados `{ store, results: [...] }` del backend actual como ofertas planas) y ordena de menor a mayor precio.
    - `GameCover` muestra la carátula y un fallback estilizado con título y plataforma si `game.image` falta o falla `onError`.
    - Al pulsar **Actualizar Precios**, llama `POST ${API_URL}/api/games/:id/update`, actualiza precios en estado, maneja errores parciales por tienda y `429` de cooldown, y refresca el historial.
-2. **Historial de precios por día ([`src/PriceHistorySection.js`](src/PriceHistorySection.js))**:
+2. **Catálogo ([`src/Catalog.js`](src/Catalog.js))**
+   - Muestra precios por tarjeta, ofertas destacadas, búsqueda, filtros y favoritos en `localStorage`.
+3. **Historial de precios por día ([`src/PriceHistorySection.js`](src/PriceHistorySection.js))**:
    - Se renderiza debajo del bloque de carátula y precios actuales.
    - `aggregateHistoryByDay(entries)` agrupa los registros por día calendario local (`YYYY-MM-DD`), calcula el mínimo diario global, el mínimo nuevo y el mínimo por tienda en cada día.
    - Incluye selectores de rango (`7 días`, `30 días`, `90 días`, `Todo`), filtro dinámico por tienda, 4 tarjetas KPI (**Mínimo histórico**, **Mínimo nuevo**, **Máximo histórico**, **Mejor actual**), gráfico SVG interactivo con hover (`DailyPriceChart`, sin librerías externas) y lista cronológica inversa por día con variación respecto al día anterior.
-3. **Tema visual y badges**:
+4. **Tema visual y badges**:
    - Paleta oscura `zinc-950` / `zinc-900` / `zinc-800` con acento azul PlayStation (`#0070d1` / `#38bdf8`).
    - Badges de condición: `Usado` (`bg-red-600 text-white`) y `Reacondicionado` (`bg-amber-600 text-white`).
    - Badges de plataforma: SVG para `PS5` (`/static/logos/ps5logo.svg`), badge azul `#003791` para `PS4`.
-4. **Compatibilidad con mocks en tests**:
+5. **Compatibilidad con mocks en tests**:
    - En [`src/App.js`](src/App.js), `fetchGameHistory` verifica `payload && !Array.isArray(payload)` para no romperse cuando tests simples mockean `axios.get` devolviendo siempre `{ data: { data: [...] } }`.
 
 ---
