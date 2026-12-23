@@ -1,0 +1,86 @@
+import React, { useState, useEffect } from "react";
+import { Bell } from "lucide-react";
+
+const key = "cotizacionesplay.alertas";
+
+function readTargets() {
+  try {
+    const data = JSON.parse(localStorage.getItem(key));
+    return data && typeof data === "object" ? data : {};
+  } catch {
+    return {};
+  }
+}
+
+export function isNew(offer) {
+  return offer && (!offer.condition || offer.condition === "new") &&
+    (!offer.conditionLabel || offer.conditionLabel === "Nuevo");
+}
+
+export function rating(price, trend) {
+  if (!price || !(trend?.days >= 3) || !trend.average) return null;
+  if (price <= trend.historicalLow) return ["Mínimo histórico", "text-emerald-300"];
+  if (price <= trend.average * 0.85) return ["Excelente precio", "text-sky-300"];
+  if (price >= trend.average * 1.1) return ["Precio elevado", "text-red-300"];
+  return ["Precio habitual", "text-amber-200"];
+}
+
+export function useTargets() {
+  const [targets, setTargets] = useState(readTargets);
+  const [error, setError] = useState(false);
+  useEffect(() => {
+    function sync(event) {
+      if (!event.key || event.key === key) setTargets(readTargets());
+    }
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
+
+  function save(id, price) {
+    const next = { ...readTargets() };
+    if (price) next[id] = price;
+    else delete next[id];
+    try {
+      localStorage.setItem(key, JSON.stringify(next));
+      setTargets(next);
+      setError(false);
+    } catch {
+      setError(true);
+    }
+  }
+  return { targets, save, error };
+}
+
+export function PriceWatch({ game, watch, offer, formatPrice }) {
+  const target = watch.targets[game.id];
+  const [amount, setAmount] = useState("");
+  const trend = game.priceTrend;
+  const label = rating(offer?.price, trend);
+  return (
+    <section className="watch">
+      <div>
+        <h2>Precio nuevo {offer && "· " + formatPrice(offer.price)}</h2>
+        {label ? <>
+          <strong className={label[1]}>{label[0]}</strong>
+          <p>Promedio de mínimos diarios de los últimos 30 días · {formatPrice(trend.average)} ({trend.days} días con datos previos)</p>
+        </> : <p>{offer ? "Historial insuficiente para evaluar el precio." : "Sin ofertas nuevas disponibles."}</p>}
+      </div>
+      <div>
+        <h2><Bell size={17} /> Alerta de precio {target && "· " + formatPrice(target)}</h2>
+        <form onSubmit={event => {
+          event.preventDefault();
+          watch.save(game.id, Number(amount));
+          setAmount("");
+        }}>
+          <input aria-label="Precio objetivo en pesos" placeholder="Objetivo en CLP" required
+            inputMode="numeric" pattern="[1-9][0-9]*" maxLength={9} value={amount}
+            onChange={event => setAmount(event.target.value.replace(/\D/g, ""))} />
+          <button>{target ? "Cambiar" : "Crear alerta"}</button>
+          {target && <button type="button" onClick={() => watch.save(game.id, null)}>Eliminar</button>}
+        </form>
+        <p>Aviso en este navegador al abrir la página y cada 5 minutos mientras esté visible. Solo juegos nuevos.</p>
+        {watch.error && <p role="alert">El navegador no pudo guardar el cambio.</p>}
+      </div>
+    </section>
+  );
+}

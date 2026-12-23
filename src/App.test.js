@@ -13,6 +13,7 @@ jest.mock("axios", () => ({
 
 beforeEach(() => {
   jest.clearAllMocks();
+  window.history.replaceState(null, "", "/");
 });
 
 test("renders loading screen initially", () => {
@@ -35,7 +36,7 @@ test("shows a title fallback when a game has no cover image", async () => {
   const fallbackCovers = await screen.findAllByRole("img", {
       name: "Portada no disponible: Marvel's Wolverine",
   });
-  expect(fallbackCovers).toHaveLength(2);
+  expect(fallbackCovers).toHaveLength(1);
 });
 
 test("normalizePriceOffers flattens nested store results and sorts by price", () => {
@@ -111,12 +112,13 @@ test("renders red Usado badge for used offers", async () => {
 
   render(<App />);
 
-  const usedBadge = await screen.findByText("Usado");
+  fireEvent.click(await screen.findByRole("link", { name: /Ghost of Yotei/i }));
+  const usedBadge = await screen.findByText("Usado", { selector: "span" });
   expect(usedBadge).toBeInTheDocument();
   expect(usedBadge).toHaveClass("bg-red-600", "text-white");
   expect(screen.getByText("[Usado] Ghost Of Yotei")).toBeInTheDocument();
   expect(screen.getByText("Juego PS5 Ghost of Yotei")).toBeInTheDocument();
-  expect(screen.getAllByText("Usado")).toHaveLength(1);
+  expect(screen.getAllByText("Usado", { selector: "span" })).toHaveLength(1);
 });
 
 test("aggregateHistoryByDay agrupa múltiples tiendas por día y calcula el mínimo diario", () => {
@@ -210,7 +212,7 @@ test("muestra y actualiza el historial de precios al seleccionar un juego", asyn
 
   render(<App />);
 
-  await screen.findByText(/Aún no hay historial registrado/i);
+  await screen.findByRole("link", { name: /Spider-Man 2/i });
 
   fireEvent.click(screen.getByRole("link", { name: /Spider-Man 2/i }));
 
@@ -250,5 +252,47 @@ test("permite buscar por alias, filtrar por presupuesto y guardar favoritos", as
   render(<App />);
   fireEvent.click(await screen.findByRole("button", { name: "Favoritos (1)" }));
   expect(screen.getByRole("article")).toHaveTextContent("GTA 6");
-  expect(screen.getByRole("article").querySelector("a")).toHaveAttribute("href", "#/juego/1");
+  expect(screen.getByRole("article").querySelector("a")).toHaveAttribute("href", "/juego/gta-6-ps5");
+});
+
+test("abre enlaces antiguos, filtra las ofertas y vuelve al catálogo", async () => {
+  window.history.replaceState(null, "", "/#/juego/9");
+  const game = { id: 9, name: "Juego", platform: "PS5", prices: [
+    { store: "Paris", price: 30000, condition: "used" },
+    { store: "Sniper", price: 40000, condition: "new" },
+  ] };
+  axios.get.mockImplementation(async url => ({
+    data: { data: url.endsWith("/api/games") ? [game] : { history: [] } },
+  }));
+  render(<App />);
+  const table = await screen.findByRole("table", { name: "Comparación de precios" });
+  fireEvent.change(screen.getByLabelText("Estado"), { target: { value: "Nuevo" } });
+  expect(table).not.toHaveTextContent("Paris");
+  expect(table).toHaveTextContent("Sniper");
+  fireEvent.click(screen.getByRole("link", { name: /Volver al catálogo/ }));
+  expect(screen.getByRole("article")).toHaveTextContent("Juego");
+  expect(window.location.hash).toBe("");
+});
+
+test("la alerta compara solo juegos nuevos y permite eliminar el objetivo", async () => {
+  localStorage.clear();
+  window.history.replaceState(null, "", "/juego/juego-ps5");
+  const game = { id: 9, name: "Juego", platform: "PS5", prices: [
+    { store: "Paris", price: 10000, condition: "used" },
+    { store: "Sniper", price: 40000, condition: "new" },
+  ], priceTrend: { days: 6, average: 50000, historicalLow: 37000 } };
+  axios.get.mockImplementation(async url => ({
+    data: { data: url.endsWith("/api/games") ? [game] : { history: [] } },
+  }));
+  render(<App />);
+  await screen.findByText("Excelente precio");
+  const field = screen.getByLabelText("Precio objetivo en pesos");
+  fireEvent.change(field, { target: { value: "20000" } });
+  fireEvent.click(screen.getByText("Crear alerta"));
+  expect(screen.queryByText(/Objetivo alcanzado/)).toBeNull();
+  fireEvent.change(field, { target: { value: "40000" } });
+  fireEvent.click(screen.getByText("Cambiar"));
+  expect(screen.getByText(/Objetivo alcanzado/)).toHaveTextContent("Sniper");
+  fireEvent.click(screen.getByText("Eliminar"));
+  expect(screen.queryByText(/Objetivo alcanzado/)).toBeNull();
 });

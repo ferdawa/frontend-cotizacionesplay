@@ -1,19 +1,12 @@
 import React, { useState, useEffect, useCallback } from "react";
-import { RefreshCw, TrendingDown, ExternalLink, Clock, AlertCircle } from "lucide-react";
+import { AlertCircle } from "lucide-react";
 import axios from "axios";
-import Catalog from "./Catalog";
+import { isNew, useTargets } from "./PriceWatch";
+import GameDetail from "./GameDetail";
+import Catalog, { gamePath, useFavorites } from "./Catalog";
 import PriceHistorySection from "./PriceHistorySection";
 
 const API_URL = process.env.REACT_APP_API_URL || "http://localhost:3001";
-
-// Borde de tarjeta de precio según plataforma (sin verde especial para el mas barato)
-function platformBorderClass(platform) {
-  if (!platform) return "border-zinc-700";
-  const p = platform.toUpperCase();
-  if (p === "PS5") return "border-zinc-600";
-  if (p === "PS4") return "border-[#003791]/60";
-  return "border-zinc-700";
-}
 
 // Badge de plataforma: PS5 usa SVG real, PS4 usa texto con fondo azul
 function PlatformBadge({ platform, className = "" }) {
@@ -59,7 +52,7 @@ function GameCover({ game, className = "" }) {
     <div className={`overflow-hidden rounded ${className}`}>
       {game.image && !imageUnavailable ? (
         <img
-          src={game.image}
+          loading="lazy" src={game.image}
           alt={game.name}
           className="w-full h-full object-cover"
           onError={() => setImageUnavailable(true)}
@@ -112,21 +105,68 @@ export function normalizePriceOffers(prices) {
   return offers.sort((a, b) => a.price - b.price);
 }
 
+function currentRoute() {
+  const { hash, pathname } = window.location;
+  if (hash.startsWith("#/juego/")) return hash.slice(1);
+  return pathname.replace(/\/$/, "") || "/";
+}
+
 function App() {
   const [games, setGames] = useState([]);
-  const [route, setRoute] = useState(window.location.hash);
-  const gameRoute = route.match(/^#\/juego\/(\d+)$/);
-  const selectedGame = gameRoute
-    ? games.find((game) => game.id === Number(gameRoute[1]))
-    : games[0];
+  const [route, setRoute] = useState(currentRoute);
+  const saved = useFavorites();
+  const [updating, setUpdating] = useState(false);
+  const watch = useTargets();
+  const watching = Object.keys(watch.targets).length > 0;
+  const [offline, setOffline] = useState(false);
 
   useEffect(() => {
-    const followLink = () => setRoute(window.location.hash);
+    if (!watching || updating) return;
+    const controller = new AbortController();
+    async function refresh() {
+      if (document.hidden) return;
+      try {
+        const response = await axios.get(API_URL + "/api/games", { signal: controller.signal });
+        if (!controller.signal.aborted && Array.isArray(response.data.data)) {
+          setGames(response.data.data);
+          setOffline(!!response.headers?.["x-catalog-offline"]);
+        }
+      } catch {
+        if (!controller.signal.aborted) setOffline(true);
+      }
+    }
+    const interval = setInterval(refresh, 300000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      controller.abort();
+      clearInterval(interval);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [watching, updating]);
+  const selectedGame = games.find(game =>
+    route === gamePath(game) || route === "/juego/" + game.id
+  );
+
+  useEffect(() => {
+    const followLink = () => setRoute(currentRoute());
+    window.addEventListener("popstate", followLink);
     window.addEventListener("hashchange", followLink);
-    return () => window.removeEventListener("hashchange", followLink);
+    return () => {
+      window.removeEventListener("popstate", followLink);
+      window.removeEventListener("hashchange", followLink);
+    };
   }, []);
+
+  function navigate(event) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    event.preventDefault();
+    window.history.pushState(null, "", event.currentTarget.href);
+    setRoute(currentRoute());
+    document.documentElement.scrollTop = 0;
+  }
+
   const [loading, setLoading] = useState(false);
-  const [updating, setUpdating] = useState(false);
+
   const [error, setError] = useState(null);
   const [cooldowns, setCooldowns] = useState({}); // Cooldowns por juego: { gameId: timestamp }
   const [historyData, setHistoryData] = useState(null);
@@ -142,6 +182,7 @@ function App() {
       const response = await axios.get(`${API_URL}/api/games`);
       const fetchedGames = response.data.data || [];
       setGames(fetchedGames);
+      setOffline(!!response.headers?.["x-catalog-offline"]);
 
       const initialCooldowns = {};
       fetchedGames.forEach((g) => {
@@ -181,12 +222,11 @@ function App() {
     fetchGames();
   }, [fetchGames]);
 
-  const currentId = selectedGame?.id;
   useEffect(() => {
-    if (!loading && route.startsWith("#/juego/") && currentId) {
-      document.getElementById("detalle")?.scrollIntoView?.();
-    }
-  }, [route, loading, currentId]);
+    document.title = selectedGame
+      ? selectedGame.name + " · " + selectedGame.platform + " | Cotizaciones Play"
+      : "Cotizaciones Play";
+  }, [selectedGame]);
 
   // Cargar historial al cambiar de juego o rango de días
   useEffect(() => {
@@ -305,6 +345,7 @@ function App() {
           try {
             const catalog = await axios.get(API_URL + "/api/games");
             setGames(catalog.data.data);
+            setOffline(!!catalog.headers?.["x-catalog-offline"]);
           } catch {
             setError("Precios actualizados. No se pudo refrescar el catálogo.");
           }
@@ -352,20 +393,6 @@ function App() {
     return `${minutes}:${seconds.toString().padStart(2, "0")}`;
   };
 
-  const getLowestPrice = (prices) => {
-    if (!prices || prices.length === 0) return null;
-    return prices.reduce((min, p) => (p.price < min.price ? p : min));
-  };
-
-  const remainingCooldown = selectedGame
-    ? getRemainingCooldown(selectedGame.id)
-    : null;
-  const hasCooldown = remainingCooldown !== null;
-  const priceOffers = selectedGame
-    ? normalizePriceOffers(selectedGame.prices)
-    : [];
-  const lowestPrice = getLowestPrice(priceOffers)?.price ?? null;
-
   if (loading) {
     return (
       <div className="min-h-screen bg-zinc-950 flex items-center justify-center">
@@ -377,13 +404,6 @@ function App() {
   return (
     <div className="min-h-screen bg-zinc-950 p-4 md:p-8">
       <div className="max-w-7xl mx-auto">
-        <header className="mb-7 flex items-center justify-between gap-4">
-          <h1 className="text-2xl md:text-4xl font-bold tracking-tight">
-            Cotizaciones<span className="text-sky-400">Play</span>
-          </h1>
-          <span className="text-xs text-zinc-400">Chile · CLP</span>
-        </header>
-
         {/* Error global */}
         {error && (
           <div className="bg-red-950 border border-red-700 rounded-lg p-4 mb-6 flex items-center gap-3">
@@ -392,218 +412,37 @@ function App() {
           </div>
         )}
 
-        <Catalog games={games} selectedId={gameRoute && currentId}
-          normalize={normalizePriceOffers} formatPrice={formatPrice}
-          GameCover={GameCover} PlatformBadge={PlatformBadge} />
-        {gameRoute && !selectedGame && games.length > 0 && (
-          <p role="alert">Este juego ya no está en el catálogo.</p>
-        )}
-        {selectedGame && (
-          <section id="detalle" className="scroll-mt-5">
-            <a href="#catalogo" className="inline-block mb-5 text-sky-400">← Volver al catálogo</a>
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Panel lateral con caratula y boton */}
-            <div className="lg:col-span-1">
-              <div className="bg-zinc-900 rounded-xl p-6 border border-zinc-800 sticky top-8">
-                {/* Caratula grande con aspect-ratio 2:3 */}
-                <GameCover
-                  game={selectedGame}
-                  className="w-full aspect-[2/3] mb-4 rounded-lg"
-                />
-                <h2 className="text-xl font-bold text-white mb-1">
-                  {selectedGame.name}
-                </h2>
-                <PlatformBadge platform={selectedGame.platform} className="mb-4" />
+        {saved.storageError && <p role="alert">Los favoritos solo se conservarán durante esta sesión.</p>}
 
-                {selectedGame.lastUpdate && (
-                  <div className="mb-4 flex items-center gap-2 text-zinc-500 text-xs">
-                    <Clock className="w-3 h-3" />
-                    <span>
-                      Actualizado:{" "}
-                      {new Date(selectedGame.lastUpdate).toLocaleTimeString(
-                        "es-CL"
-                      )}
-                    </span>
-                  </div>
-                )}
-
-                <button
-                  onClick={updatePrices}
-                  disabled={updating || hasCooldown}
-                  className={`w-full py-3 px-4 rounded-lg font-semibold flex items-center justify-center gap-2 transition-all border ${
-                    updating || hasCooldown
-                      ? "bg-zinc-800 border-zinc-700 cursor-not-allowed text-zinc-500"
-                      : "bg-zinc-800 border-zinc-600 hover:bg-zinc-700 hover:border-zinc-500 text-white"
-                  }`}
-                >
-                  <RefreshCw
-                    className={`w-4 h-4 ${updating ? "animate-spin" : ""}`}
-                  />
-                  {updating
-                    ? "Actualizando..."
-                    : hasCooldown
-                    ? `Espera ${remainingCooldown}`
-                    : "Actualizar Precios"}
-                </button>
-              </div>
-            </div>
-
-            {/* Comparacion de precios */}
-            <div className="lg:col-span-2">
-              {priceOffers.length > 0 ? (
-                <>
-                  <div className="bg-zinc-900 rounded-xl p-6 border border-zinc-800 mb-6">
-                    <h3 className="text-xl font-bold text-white mb-5">
-                      Precios actuales
-                    </h3>
-
-                    <div className="space-y-3">
-                      {priceOffers.map((priceInfo, idx) => {
-                        const isLowest = lowestPrice === priceInfo.price;
-                        const isUsed =
-                          priceInfo.condition === "used" ||
-                          priceInfo.conditionLabel === "Usado";
-                        const isRefurbished =
-                          !isUsed && priceInfo.condition === "refurbished";
-
-                        const borderClass = platformBorderClass(
-                          selectedGame.platform
-                        );
-
-                        const cardContent = (
-                          <div className="flex items-start justify-between gap-4">
-                            <div className="flex-1 min-w-0">
-                              <div className="flex flex-wrap items-center gap-2 mb-1">
-                                {/* Nombre de tienda en azul PlayStation */}
-                                <span className="text-lg font-semibold text-[#0070d1] capitalize">
-                                  {priceInfo.store}
-                                </span>
-                                {isLowest && (
-                                  <span className="px-2 py-0.5 bg-green-700 text-green-100 text-xs font-semibold rounded flex items-center gap-1">
-                                    <TrendingDown className="w-3 h-3" />
-                                    Mejor precio
-                                  </span>
-                                )}
-                                {isUsed && (
-                                  <span className="px-2 py-0.5 bg-red-600 text-white text-xs font-semibold rounded">
-                                    {priceInfo.conditionLabel || "Usado"}
-                                  </span>
-                                )}
-                                {isRefurbished && (
-                                  <span className="px-2 py-0.5 bg-amber-600 text-white text-xs font-semibold rounded">
-                                    {priceInfo.conditionLabel || "Reacondicionado"}
-                                  </span>
-                                )}
-                              </div>
-                              {priceInfo.name && (
-                                <p className="text-zinc-400 text-sm leading-snug mb-1 truncate">
-                                  {priceInfo.name}
-                                </p>
-                              )}
-                              {priceInfo.seller && (
-                                <p className="text-zinc-500 text-xs">
-                                  Vendedor: {priceInfo.seller}
-                                </p>
-                              )}
-                              {priceInfo.url && (
-                                <span className="inline-flex items-center gap-1 text-zinc-500 group-hover:text-zinc-300 text-xs mt-2 transition-colors">
-                                  Ver en tienda
-                                  <ExternalLink className="w-3 h-3" />
-                                </span>
-                              )}
-                            </div>
-                            <div className="text-right shrink-0">
-                              <p className="text-2xl font-bold text-white">
-                                {formatPrice(priceInfo.price)}
-                              </p>
-                            </div>
-                          </div>
-                        );
-
-                        const sharedClass = `group p-5 rounded-lg border-2 transition-all duration-150 ${borderClass} bg-zinc-800/60 hover:bg-zinc-700/80 hover:border-zinc-500 hover:scale-[1.01]`;
-
-                        return priceInfo.url ? (
-                          <a
-                            key={`${priceInfo.store || "store"}-${priceInfo.url || idx}`}
-                            href={priceInfo.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={`block no-underline ${sharedClass}`}
-                          >
-                            {cardContent}
-                          </a>
-                        ) : (
-                          <div
-                            key={`${priceInfo.store || "store"}-${priceInfo.name || idx}`}
-                            className={sharedClass}
-                          >
-                            {cardContent}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Analisis */}
-                  {priceOffers.length >= 2 && (
-                    <div className="bg-zinc-900 rounded-xl p-6 border border-zinc-800">
-                      <h3 className="text-lg font-bold text-white mb-4">
-                        Analisis de precios
-                      </h3>
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="bg-zinc-800 p-4 rounded-lg">
-                          <p className="text-zinc-500 text-xs mb-1">
-                            Diferencia
-                          </p>
-                          <p className="text-xl font-bold text-orange-400">
-                            {formatPrice(
-                              Math.max(...priceOffers.map((p) => p.price)) -
-                                Math.min(...priceOffers.map((p) => p.price))
-                            )}
-                          </p>
-                        </div>
-                        <div className="bg-zinc-800 p-4 rounded-lg">
-                          <p className="text-zinc-500 text-xs mb-1">
-                            Ahorro potencial
-                          </p>
-                          <p className="text-xl font-bold text-green-400">
-                            {(
-                              ((Math.max(...priceOffers.map((p) => p.price)) -
-                                Math.min(...priceOffers.map((p) => p.price))) /
-                                Math.max(...priceOffers.map((p) => p.price))) *
-                              100
-                            ).toFixed(1)}
-                            %
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </>
-              ) : (
-                <div className="bg-zinc-900 rounded-xl p-12 border border-zinc-800 text-center">
-                  <p className="text-zinc-400 text-lg mb-2">
-                    Sin precios disponibles
-                  </p>
-                  <p className="text-zinc-600 text-sm">
-                    Haz clic en "Actualizar Precios" para obtener los precios
-                    actuales
-                  </p>
-                </div>
-              )}
-            </div>
-          </div>
-
-            <PriceHistorySection
-              game={selectedGame}
-              historyData={historyData}
-              loading={historyLoading}
-              error={historyError}
-              days={historyDays}
-              onDaysChange={setHistoryDays}
-              formatPrice={formatPrice}
-            />
-          </section>
+        {offline && <p role="status" className="mb-4">Últimos precios guardados. No se pudo verificar el catálogo en línea.</p>}
+        {!offline && watching && games.map(game => {
+          const target = watch.targets[game.id];
+          if (!target) return null;
+          const offer = normalizePriceOffers(game.prices).find(isNew);
+          if (!offer || offer.price > target) return null;
+          return <a key={game.id} className="block mb-3 bg-emerald-950 text-emerald-200 rounded-lg p-3"
+            href={gamePath(game)} onClick={navigate}>
+            Objetivo alcanzado · {game.name} {game.platform} a {formatPrice(offer.price)} en {offer.store}
+          </a>;
+        })}
+        <Catalog watch={watch} visible={route === "/"} games={games} saved={saved} navigate={navigate}
+            normalize={normalizePriceOffers} formatPrice={formatPrice}
+            GameCover={GameCover} PlatformBadge={PlatformBadge} />
+        {route !== "/" && (
+          <main>
+            <a href="/" onClick={navigate} className="inline-block mb-6 text-sky-300">← Volver al catálogo</a>
+            {selectedGame ? (
+              <>
+                <GameDetail watch={watch} key={selectedGame.id} game={selectedGame} saved={saved}
+                  offers={normalizePriceOffers(selectedGame.prices)} formatPrice={formatPrice}
+                  GameCover={GameCover} updatePrices={updatePrices} updating={updating}
+                  cooldown={getRemainingCooldown(selectedGame.id)} />
+                <PriceHistorySection key={"history-" + selectedGame.id} game={selectedGame}
+                  historyData={historyData} loading={historyLoading} error={historyError}
+                  days={historyDays} onDaysChange={setHistoryDays} formatPrice={formatPrice} />
+              </>
+            ) : <p role="alert">Este juego ya no está en el catálogo.</p>}
+          </main>
         )}
       </div>
     </div>
