@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { AlertCircle } from "lucide-react";
 import axios from "axios";
 import { isNew, useTargets } from "./PriceWatch";
+import Admin, { Links } from "./ProductLinks";
 import GameDetail from "./GameDetail";
 import Catalog, { gamePath, useFavorites } from "./Catalog";
 import PriceHistorySection from "./PriceHistorySection";
@@ -431,12 +432,13 @@ function App() {
         {route !== "/" && (
           <main>
             <a href="/" onClick={navigate} className="inline-block mb-6 text-sky-300">← Volver al catálogo</a>
-            {selectedGame ? (
+            {route === "/admin" ? <Admin api={API_URL} games={games} /> : selectedGame ? (
               <>
                 <GameDetail watch={watch} key={selectedGame.id} game={selectedGame} saved={saved}
                   offers={normalizePriceOffers(selectedGame.prices)} formatPrice={formatPrice}
                   GameCover={GameCover} updatePrices={updatePrices} updating={updating}
                   cooldown={getRemainingCooldown(selectedGame.id)} />
+                <Links key={"links-" + selectedGame.id} api={API_URL} game={selectedGame} revision={updating} />
                 <PriceHistorySection key={"history-" + selectedGame.id} game={selectedGame}
                   historyData={historyData} loading={historyLoading} error={historyError}
                   days={historyDays} onDaysChange={setHistoryDays} formatPrice={formatPrice} />
@@ -444,6 +446,9 @@ function App() {
             ) : <p role="alert">Este juego ya no está en el catálogo.</p>}
           </main>
         )}
+        {route === "/" && <footer className="mt-8 text-center text-sm text-zinc-400">
+          <a href="/admin" onClick={navigate}>Administrar enlaces</a>
+        </footer>}
       </div>
     </div>
   );

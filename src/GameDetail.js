@@ -3,6 +3,7 @@ import React, { useState } from "react";
 import { ExternalLink, Heart, RefreshCw, Share2 } from "lucide-react";
 
 const storeDomains = {
+  mercadolibre: "www.mercadolibre.cl",
   mathogames: "www.mathogames.cl", yoshigame: "yoshigame.cl", fixgames: "fixgames.cl",
   sniper: "sniper.cl", "8bits": "www.8-bits.cl", bestmart: "www.bestmart.cl",
   falabella: "www.falabella.com", paris: "www.paris.cl",

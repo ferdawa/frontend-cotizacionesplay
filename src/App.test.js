@@ -13,8 +13,10 @@ jest.mock("axios", () => ({
 
 beforeEach(() => {
   jest.clearAllMocks();
+  jest.spyOn(global, "fetch").mockResolvedValue({ ok: true, json: async () => [] });
   window.history.replaceState(null, "", "/");
 });
+afterEach(() => jest.restoreAllMocks());
 
 test("renders loading screen initially", () => {
   axios.get.mockReturnValue(new Promise(() => {}));

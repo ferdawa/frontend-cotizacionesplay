@@ -1,0 +1,30 @@
+import { render, screen, fireEvent } from "@testing-library/react";
+import Admin from "./ProductLinks";
+
+test("admin prueba una ficha, guarda y cierra la sesión", async () => {
+  const original = global.fetch;
+  const url = "https://www.weplay.cl/minecraft.html";
+  let rows = [];
+  global.fetch = jest.fn(async (path, options) => {
+    if (path.includes("/admin/")) expect(options.headers.Authorization).toBe("Bearer secreto");
+    if (path.endsWith("/session")) return { status: 204 };
+    if (path.endsWith("/test")) return { ok: true, json: async () => ({ status: "HTTP 403" }) };
+    if (options.method === "PUT") {
+      rows = [{ store: "weplay", url: JSON.parse(options.body).url }];
+      return { status: 204 };
+    }
+    return { ok: true, json: async () => rows };
+  });
+  try {
+    render(<Admin api="" games={[{ id: 1, name: "Minecraft", platform: "PS5" }]} />);
+    fireEvent.change(screen.getByLabelText("Clave de administración"), { target: { value: "secreto" } });
+    fireEvent.click(screen.getByText("Entrar"));
+    fireEvent.change(await screen.findByLabelText(/producto en WePlay/), { target: { value: url } });
+    fireEvent.click(screen.getAllByText("Probar ficha")[0]);
+    await screen.findByText("HTTP 403");
+    fireEvent.click(screen.getAllByText("Guardar")[0]);
+    expect((await screen.findByText(/Abrir ficha/)).getAttribute("href")).toBe(url);
+    fireEvent.click(screen.getByText("Cerrar sesión"));
+    expect(screen.getByLabelText("Clave de administración").value).toBe("");
+  } finally { global.fetch = original; }
+});

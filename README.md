@@ -114,3 +114,9 @@ ISC
 GitHub Actions valida cada PR a main y cada push a main con Node 24 y Linux estándar en repositorios públicos. También se puede ejecutar manualmente. No se publican artefactos ni se guardan cachés de Actions.
 
 Con npm ci y npm run build se ejecutan las pruebas antes de compilar y se genera el servicio offline. En Cloudflare Pages conserva npm run build como comando de compilación para que una prueba fallida detenga la publicación.
+
+## Administración de enlaces
+
+Entra en `/admin` o usa **Administrar enlaces** al pie del catálogo. Usa la clave ADMIN_TOKEN del backend exclusivamente en el formulario. Nunca la incluyas en REACT_APP_API_URL ni en las variables de compilación. El panel conserva la clave en memoria hasta salir o recargar.
+
+Selecciona el juego y su plataforma. Pega una ficha pública de WePlay o Mercado Libre Chile, prueba la lectura y guarda el enlace. Para Ghost of Yotei en PS5 puedes cargar dos enlaces históricos de ejemplo. Si hay un bloqueo, el enlace todavía permite visitar la tienda desde la página del juego. La actualización de precios del catálogo sigue su programación habitual.
