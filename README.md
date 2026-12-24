@@ -108,3 +108,9 @@ npx wrangler deploy
 ## 📄 Licencia
 
 ISC
+
+## Validación automática
+
+GitHub Actions valida cada PR a main y cada push a main con Node 24 y Linux estándar en repositorios públicos. También se puede ejecutar manualmente. No se publican artefactos ni se guardan cachés de Actions.
+
+Con npm ci y npm run build se ejecutan las pruebas antes de compilar y se genera el servicio offline. En Cloudflare Pages conserva npm run build como comando de compilación para que una prueba fallida detenga la publicación.

@@ -16,6 +16,7 @@
   },
   "scripts": {
     "start": "react-scripts start",
+    "prebuild": "react-scripts test --watchAll=false --runInBand",
     "build": "react-scripts build",
     "postbuild": "node build-worker.cjs",
     "test": "react-scripts test",
