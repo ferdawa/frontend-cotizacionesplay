@@ -119,4 +119,8 @@ Con npm ci y npm run build se ejecutan las pruebas antes de compilar y se genera
 
 Entra en `/admin` o usa **Administrar enlaces** al pie del catálogo. Usa la clave ADMIN_TOKEN del backend exclusivamente en el formulario. Nunca la incluyas en REACT_APP_API_URL ni en las variables de compilación. El panel conserva la clave en memoria hasta salir o recargar.
 
-Selecciona el juego y su plataforma. Pega una ficha pública de WePlay o Mercado Libre Chile, prueba la lectura y guarda el enlace. Para Ghost of Yotei en PS5 puedes cargar dos enlaces históricos de ejemplo. Si hay un bloqueo, el enlace todavía permite visitar la tienda desde la página del juego. La actualización de precios del catálogo sigue su programación habitual.
+Selecciona el juego y su plataforma. Pega una ficha pública de cualquiera de las 11 tiendas, prueba la lectura y guarda el enlace. Para Ghost of Yotei en PS5 puedes cargar dos enlaces históricos de ejemplo. Si hay un bloqueo, el enlace todavía permite visitar la tienda desde la página del juego. La actualización de precios del catálogo sigue su programación habitual.
+
+En **Catálogo**, edita el título, los alias, la plataforma, la edición y la URL de la portada. Crea una ficha independiente para cada variante para evitar mezclar historiales. Eliminar retira el juego del listado y conserva su historial.
+
+En **Enlaces**, usa **Actualizar solo** para consultar y publicar los precios de una tienda sin modificar las otras. En **Estado**, consulta el último resultado por tienda, la cola y la memoria de Node. Los diagnósticos se reinician al reiniciar el backend.

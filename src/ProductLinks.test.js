@@ -28,3 +28,28 @@ test("admin prueba una ficha, guarda y cierra la sesión", async () => {
     expect(screen.getByLabelText("Clave de administración").value).toBe("");
   } finally { global.fetch = original; }
 });
+
+test("crea un juego desde un catálogo vacío y muestra el estado del scraper", async () => {
+  const original = global.fetch;
+  const setGames = jest.fn();
+  global.fetch = jest.fn(async (path, options) => {
+    if (path.endsWith("/session")) return { status: 204 };
+    if (path.endsWith("/health")) return { ok: true, json: async () => ({
+      nodeRssMiB: 89, queuedGameIds: [], stores: [{ store: "paris", status: "Pendiente" }]
+    }) };
+    return { ok: true, json: async () => ({ ...JSON.parse(options.body), id: 1 }) };
+  });
+  try {
+    render(<Admin api="" games={[]} setGames={setGames} />);
+    fireEvent.change(screen.getByLabelText("Clave de administración"), { target: { value: "clave" } });
+    fireEvent.click(screen.getByText("Entrar"));
+    fireEvent.change(await screen.findByLabelText("Título"), { target: { value: "Ejemplo" } });
+    fireEvent.change(screen.getByLabelText(/Alias de búsqueda/), { target: { value: "Uno\nDos" } });
+    fireEvent.click(screen.getByText("Crear juego"));
+    await screen.findByText("Juego guardado.");
+    expect(setGames.mock.calls[0][0]([])[0]).toMatchObject({ title: "Ejemplo", aliases: ["Uno", "Dos"] });
+    fireEvent.click(screen.getByText("Estado"));
+    await screen.findByText("89 MiB");
+    expect(screen.getByText("Paris")).toBeInTheDocument();
+  } finally { global.fetch = original; }
+});

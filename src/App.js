@@ -432,7 +432,7 @@ function App() {
         {route !== "/" && (
           <main>
             <a href="/" onClick={navigate} className="inline-block mb-6 text-sky-300">← Volver al catálogo</a>
-            {route === "/admin" ? <Admin api={API_URL} games={games} /> : selectedGame ? (
+            {route === "/admin" ? <Admin api={API_URL} games={games} setGames={setGames} /> : selectedGame ? (
               <>
                 <GameDetail watch={watch} key={selectedGame.id} game={selectedGame} saved={saved}
                   offers={normalizePriceOffers(selectedGame.prices)} formatPrice={formatPrice}
