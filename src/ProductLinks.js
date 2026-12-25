@@ -118,6 +118,7 @@ function GameForm({ game, api, token, saved, cancel }) {
     const data = new FormData(event.currentTarget.form || event.currentTarget);
     if (remove && !window.confirm("¿Retirar " + game.name + " (" + game.platform + ") del catálogo? Se conservará su historial.")) return;
     const payload = Object.fromEntries(data);
+    payload.preorder = data.has("preorder");
     payload.aliases = payload.aliases.split("\n").map(a => a.trim()).filter(Boolean);
     setBusy(true);
     try {
@@ -143,6 +144,10 @@ function GameForm({ game, api, token, saved, cancel }) {
               <option>PS5</option><option>PS4</option>
             </select></label>
             <label>Edición<input className={field} name="edition" placeholder="Ej. Deluxe Edition" maxLength={70} defaultValue={game?.edition || ""}/></label>
+          </div>
+          <div className="grid sm:grid-cols-2 gap-x-3 items-center">
+            <label>Lanzamiento en Chile<input name="releaseDate" className={field} type="date" defaultValue={game?.releaseDate || ""}/></label>
+            <label className="flex items-center gap-2 mb-3"><input name="preorder" type="checkbox" defaultChecked={!!game?.preorder}/> Preventa anunciada</label>
           </div>
           <label>URL de portada<input name="image" className={field} maxLength={1500} placeholder="https://… o /static/…" value={image} onChange={e => setImage(e.target.value)}/></label>
           <label>Alias de búsqueda · uno por línea (máximo 8)

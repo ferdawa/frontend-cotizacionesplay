@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { AlertCircle } from "lucide-react";
 import axios from "axios";
 import { isNew, useTargets } from "./PriceWatch";
+import { useNotifications } from "./Notifications";
 import Admin, { Links } from "./ProductLinks";
 import GameDetail from "./GameDetail";
 import Catalog, { gamePath, useFavorites } from "./Catalog";
@@ -106,6 +107,8 @@ export function normalizePriceOffers(prices) {
   return offers.sort((a, b) => a.price - b.price);
 }
 
+const bestNew = game => normalizePriceOffers(game.prices).find(isNew);
+
 function currentRoute() {
   const { hash, pathname } = window.location;
   if (hash.startsWith("#/juego/")) return hash.slice(1);
@@ -117,9 +120,11 @@ function App() {
   const [route, setRoute] = useState(currentRoute);
   const saved = useFavorites();
   const [updating, setUpdating] = useState(false);
-  const watch = useTargets();
-  const watching = Object.keys(watch.targets).length > 0;
+  const targets = useTargets();
   const [offline, setOffline] = useState(false);
+  const notifications = useNotifications(games, saved.favorites, targets.targets, bestNew, offline);
+  const watch = { ...targets, notifications };
+  const watching = Object.keys(watch.targets).length > 0 || (watch.notifications.enabled && saved.favorites.length > 0);
 
   useEffect(() => {
     if (!watching || updating) return;
@@ -158,10 +163,10 @@ function App() {
     };
   }, []);
 
-  function navigate(event) {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-    event.preventDefault();
-    window.history.pushState(null, "", event.currentTarget.href);
+  function navigate(event, destination) {
+    if (event && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0)) return;
+    event?.preventDefault();
+    window.history.pushState(null, "", destination || event.currentTarget.href);
     setRoute(currentRoute());
     document.documentElement.scrollTop = 0;
   }
@@ -426,10 +431,10 @@ function App() {
             Objetivo alcanzado · {game.name} {game.platform} a {formatPrice(offer.price)} en {offer.store}
           </a>;
         })}
-        <Catalog watch={watch} visible={route === "/"} games={games} saved={saved} navigate={navigate}
+        <Catalog watch={watch} visible={route === "/" || route === "/favoritos"} onlyFavorites={route === "/favoritos"} games={games} saved={saved} navigate={navigate}
             normalize={normalizePriceOffers} formatPrice={formatPrice}
             GameCover={GameCover} PlatformBadge={PlatformBadge} />
-        {route !== "/" && (
+        {route !== "/" && route !== "/favoritos" && (
           <main>
             <a href="/" onClick={navigate} className="inline-block mb-6 text-sky-300">← Volver al catálogo</a>
             {route === "/admin" ? <Admin api={API_URL} games={games} setGames={setGames} /> : selectedGame ? (

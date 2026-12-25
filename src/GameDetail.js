@@ -1,3 +1,4 @@
+import { launch } from "./Market";
 import { PriceWatch, isNew } from "./PriceWatch";
 import React, { useState } from "react";
 import { ExternalLink, Heart, RefreshCw, Share2 } from "lucide-react";
@@ -49,6 +50,7 @@ export default function GameDetail({ watch, game, offers, saved, formatPrice, Ga
         <div>
           <span className="text-sky-300 font-semibold">{game.platform}</span>
           <h1>{game.name}</h1>
+          {launch(game, offers) && <p className="text-sky-300">{launch(game, offers)}</p>}
           {best && <p className="mb-3">Desde <strong className="text-2xl">{formatPrice(best.price)}</strong></p>}
           {game.lastUpdate && <p className="text-sm text-zinc-400">Actualizado el {new Date(game.lastUpdate).toLocaleString("es-CL")}</p>}
           <div className="detail-actions">

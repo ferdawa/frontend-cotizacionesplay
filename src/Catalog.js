@@ -1,4 +1,6 @@
-import { rating } from "./PriceWatch";
+import { NoticeControls } from "./Notifications";
+import { Comparison, launch, MarketNav, sections } from "./Market";
+import { rating, isNew } from "./PriceWatch";
 import React, { useState } from "react";
 import { Heart, Search, Gamepad2, ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -21,7 +23,7 @@ function searchable(text) {
 
 export function summarizeGame(game, offers) {
   const best = offers[0];
-  const condition = best?.conditionLabel ||
+  const condition = isNew(best) ? null : best?.conditionLabel ||
     ({ used: "Usado", refurbished: "Reacondicionado" })[best?.condition];
   const price = best?.price;
   const trend = condition ? null : game.priceTrend;
@@ -29,7 +31,9 @@ export function summarizeGame(game, offers) {
     ? Math.round(100 * (1 - price / trend.previous)) : 0;
   const stores = new Set(offers.map(offer => offer.store || offer.seller).filter(Boolean));
   return {
-    preorder: offers.some(offer => /pre[ -]?venta/i.test(offer.name)),
+    pre: launch(game, offers),
+    sale: discount > 0,
+    low: Boolean(price && trend?.historicalLow && price <= trend.historicalLow),
     game, price, condition, discount, stores: stores.size,
     minimum: price <= trend?.minimum,
     previous: trend?.previous,
@@ -61,36 +65,48 @@ export function useFavorites() {
   return { favorites, toggleFavorite, storageError };
 }
 
-export default function Catalog({ watch, visible, games, saved, navigate, normalize, formatPrice, GameCover, PlatformBadge }) {
+export default function Catalog({ watch, visible, onlyFavorites, games, saved, navigate, normalize, formatPrice, GameCover, PlatformBadge }) {
   const [query, setQuery] = useState("");
   const [platform, setPlatform] = useState("");
   const [budget, setBudget] = useState("");
   const [order, setOrder] = useState("");
   const { favorites, toggleFavorite } = saved;
-  const [onlyFavorites, setOnlyFavorites] = useState(false);
+  const [store, setStore] = useState("");
   const [slide, setSlide] = useState(0);
   const [category, setCategory] = useState("");
 
   if (!visible) return null;
 
   const term = searchable(query);
+  const availableStores = [...new Set(games.flatMap(g => normalize(g.prices).map(o => o.store)).filter(Boolean))].sort();
   const matches = games.filter(game =>
     (!platform || game.platform === platform) &&
     (!onlyFavorites || favorites.includes(game.id)) &&
     [game.name, ...(game.aliases || [])].some(name => searchable(name).includes(term))
-  ).map(game => summarizeGame(game, normalize(game.prices)))
-    .filter(item => !budget || item.price <= Number(budget));
+  ).map(game => {
+    const offers = normalize(game.prices).filter(o => !store || o.store === store);
+    const regular = summarizeGame(game, offers);
+    const fresh = summarizeGame(game, offers.filter(isNew));
+    return { regular, fresh: { ...fresh, pre: regular.pre }, hasOffers: offers.length > 0 };
+  }).filter(row => !store || row.hasOffers);
+  const market = matches.map(row => row.fresh).filter(item => !budget || item.price <= Number(budget));
+  const preCount = matches.filter(({ regular }) => regular.pre && (!budget || regular.price <= Number(budget))).length;
+  const listing = ["sale", "low", "min"].includes(category) ? market :
+    matches.map(row => row.regular).filter(item => !budget || item.price <= Number(budget));
 
-  const results = matches.filter(item => {
+  const results = listing.filter(item => {
     if (category === "alerts") return watch.targets[item.game.id];
     if (category === "min") return item.minimum;
     if (category === "sale") return item.discount > 0;
-    if (category === "pre") return item.preorder;
+    if (category === "low") return item.low;
+    if (category === "pre") return item.pre;
     return true;
   });
   const featured = results.filter(item => item.discount > 0)
     .sort((a, b) => b.discount - a.discount).slice(0, 3);
 
+  if (!order && category === "sale") results.sort((a, b) => b.discount - a.discount || (b.previous - b.price) - (a.previous - a.price));
+  if (!order && category === "pre") results.sort((a, b) => (a.game.releaseDate || "9999").localeCompare(b.game.releaseDate || "9999"));
   if (order) {
     results.sort((a, b) => {
       if (!a.price || !b.price) return Number(!a.price) - Number(!b.price);
@@ -101,7 +117,11 @@ export default function Catalog({ watch, visible, games, saved, navigate, normal
 
   const slides = featured.length ? featured : results.filter(item => item.game.image).slice(0, 4);
   const active = slides.length ? slides[slide % slides.length] : null;
-  const showHero = active && !term && !onlyFavorites && !category && !budget && !platform && !order;
+  const showHero = active && !store && !term && !onlyFavorites && !category && !budget && !platform && !order;
+  function reset() {
+    setQuery(""); setBudget(""); setCategory(""); setStore(""); setPlatform(""); setOrder("");
+  }
+  const heading = sections.find(s => s.id === category)?.title;
   return (
     <main id="catalogo" className="mb-10">
       <header className="catalog-nav">
@@ -112,10 +132,10 @@ export default function Catalog({ watch, visible, games, saved, navigate, normal
             className={control + " w-full pl-10"} value={query}
             onChange={event => setQuery(event.target.value)} />
         </label>
-        <button aria-pressed={onlyFavorites} onClick={() => setOnlyFavorites(!onlyFavorites)}
+        <button aria-pressed={onlyFavorites} onClick={() => { reset(); navigate(null, onlyFavorites ? "/" : "/favoritos"); }}
           className={control + " flex items-center justify-center gap-2 aria-pressed:text-pink-300"}>
           <Heart size={16} fill={onlyFavorites ? "currentColor" : "none"} />
-          Favoritos ({favorites.length})
+          {onlyFavorites ? "Volver al catálogo" : "Favoritos (" + games.filter(g => favorites.includes(g.id)).length + ")"}
         </button>
       </header>
       {showHero && (
@@ -138,14 +158,23 @@ export default function Catalog({ watch, visible, games, saved, navigate, normal
           </div>}
         </section>
       )}
+      {onlyFavorites && <section className="saved-heading">
+        <h2>Mis favoritos</h2><p>Guardados en este navegador. Crea una alerta desde la ficha de cada juego.</p>
+        <NoticeControls settings={watch.notifications} />
+      </section>}
+      <MarketNav preCount={preCount} items={market} category={category} select={value => { setCategory(value); setOrder(""); }}/>
       <div className="catalog-tools">
         <h2 className="text-xl font-bold" aria-live="polite">
-          {onlyFavorites ? "Mis favoritos" : "Catálogo"} <span className="text-zinc-400 text-sm">({results.length})</span>
+          {heading || (category === "alerts" ? "Mis alertas" : onlyFavorites ? "Juegos guardados" : "Catálogo")} <span className="text-zinc-400 text-sm">({results.length})</span>
         </h2>
         <select aria-label="Plataforma" className={control} value={platform}
           onChange={event => setPlatform(event.target.value)}>
           <option value="">Todas las plataformas</option>
           <option>PS5</option><option>PS4</option>
+        </select>
+        <select aria-label="Tienda" className={control} value={store} onChange={e => setStore(e.target.value)}>
+          <option value="">Todas las tiendas</option>
+          {availableStores.map(name => <option key={name} value={name}>{name}</option>)}
         </select>
         <input aria-label="Precio máximo en pesos" inputMode="numeric" placeholder="Máximo $ CLP"
           className={control} value={budget}
@@ -159,24 +188,30 @@ export default function Catalog({ watch, visible, games, saved, navigate, normal
         </select>
       </div>
       <div className="catalog-tabs">
-        {[["", "Todos"], ["sale", "Rebajas"], ["min", "Mínimos de 30 días"], ["pre", "Preventas"], ["alerts", "Mis alertas"]].map(([value, label]) =>
+        {[["", "Todos"], ["min", "Mínimos de 30 días"], ["alerts", "Mis alertas"]].map(([value, label]) =>
           <button key={value} aria-pressed={category === value} onClick={() => setCategory(value)}>{label}</button>
         )}
       </div>
+      {category === "alerts" && !onlyFavorites && <NoticeControls settings={watch.notifications} />}
+      {store && <p className="text-sm text-zinc-400 mb-4">Precios de {store}. Las comparaciones usan el historial de todas las tiendas.</p>}
+      {["sale", "low", "min"].includes(category) && <p className="text-sm text-zinc-400 mb-4">
+        Solo juegos nuevos. {category === "sale" ? "El porcentaje compara el precio actual con el mínimo de la consulta anterior." :
+          "Se incluyen los juegos que igualan su precio mínimo."}
+      </p>}
       {!results.length && (
         <div className="text-center py-8">
-          <p>{onlyFavorites && !favorites.length ? "Marca un corazón para guardar tu primer juego." : "No encontramos juegos con esos filtros."}</p>
+          <p>{onlyFavorites && !favorites.length ? "Marca un corazón para guardar tu primer juego." :
+            category === "sale" ? "No hay bajadas de precio desde la última consulta para esta selección." :
+            category === "pre" ? "No hay próximos estrenos ni preventas registrados para esta selección." :
+            "No encontramos juegos con esos filtros."}</p>
           <button className="text-sky-400 mt-3" onClick={() => {
-            setCategory("");
-            setPlatform("");
-            setBudget("");
-            setQuery("");
-            setOnlyFavorites(false);
+            reset();
+            if (onlyFavorites) navigate(null, "/");
           }}>Ver todos los juegos</button>
         </div>
       )}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-5">
-        {results.map(({ game, price, stores, condition, previous, discount, minimum }) => {
+        {results.map(({ game, price, stores, condition, previous, discount, minimum, low, pre }) => {
           const label = !condition && rating(price, game.priceTrend);
           const isSaved = favorites.includes(game.id);
           return (
@@ -187,6 +222,7 @@ export default function Catalog({ watch, visible, games, saved, navigate, normal
                 <div className="flex flex-1 flex-col p-3 gap-2">
                   <PlatformBadge platform={game.platform} className="self-start" />
                   <h3 className="text-sm font-semibold leading-snug">{game.name}</h3>
+                  {pre && <span className="text-xs text-sky-300">{pre}</span>}
                   <div className="mt-auto">
                     {discount > 0 && <div className="text-xs mb-1">
                       <del className="text-zinc-400">{formatPrice(previous)}</del>
@@ -197,8 +233,10 @@ export default function Catalog({ watch, visible, games, saved, navigate, normal
                       {condition || "Nuevo"}{stores > 0 && " · " + stores + (stores === 1 ? " tienda" : " tiendas")}
                     </p>}
                     {watch.targets[game.id] && <p className="text-xs text-sky-200">Alerta · {formatPrice(watch.targets[game.id])}</p>}
+                    {!condition && <Comparison price={price} trend={game.priceTrend} formatPrice={formatPrice}/>}
+                    {low && label?.[0] !== "Mínimo histórico" && <p className="text-xs mt-1 text-emerald-300">Mínimo histórico</p>}
                     {label && <p className={"text-xs mt-1 " + label[1]}>{label[0]}</p>}
-                    {minimum && label?.[0] !== "Mínimo histórico" && <p className="text-xs mt-1 text-emerald-300">Mínimo de 30 días</p>}
+                    {minimum && !low && label?.[0] !== "Mínimo histórico" && <p className="text-xs mt-1 text-emerald-300">Mínimo de 30 días</p>}
                   </div>
                 </div>
               </a>

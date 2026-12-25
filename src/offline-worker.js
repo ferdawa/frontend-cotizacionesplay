@@ -41,10 +41,16 @@ self.addEventListener("fetch", event => {
   if (url.pathname === "/api/games" && request.destination === "") {
     event.respondWith(readCatalog(request));
   } else if (url.origin === self.location.origin) {
-    if (request.mode === "navigate" && (url.pathname === "/" || url.pathname.startsWith("/juego/"))) {
+    if (request.mode === "navigate" && (url.pathname === "/" || url.pathname === "/favoritos" || url.pathname.startsWith("/juego/"))) {
       event.respondWith(caches.match("/index.html").then(hit => hit || fetch(request)));
     } else if (assets.includes(url.pathname)) {
       event.respondWith(caches.match(request).then(hit => hit || fetch(request)));
     }
   }
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  const id = event.notification.data?.id;
+  if (Number.isSafeInteger(id)) event.waitUntil(self.clients.openWindow("/juego/" + id));
 });

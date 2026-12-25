@@ -1,4 +1,6 @@
 import React, { useState, useEffect } from "react";
+import { NoticeControls } from "./Notifications";
+import { Comparison } from "./Market";
 import { Bell } from "lucide-react";
 
 const key = "cotizacionesplay.alertas";
@@ -60,9 +62,10 @@ export function PriceWatch({ game, watch, offer, formatPrice }) {
     <section className="watch">
       <div>
         <h2>Precio nuevo {offer && "· " + formatPrice(offer.price)}</h2>
+        <Comparison price={offer?.price} trend={trend} formatPrice={formatPrice}/>
         {label ? <>
           <strong className={label[1]}>{label[0]}</strong>
-          <p>Promedio de mínimos diarios de los últimos 30 días · {formatPrice(trend.average)} ({trend.days} días con datos previos)</p>
+          <p>Calculado con los mínimos diarios de {trend.days} días con datos previos.</p>
         </> : <p>{offer ? "Historial insuficiente para evaluar el precio." : "Sin ofertas nuevas disponibles."}</p>}
       </div>
       <div>
@@ -79,6 +82,7 @@ export function PriceWatch({ game, watch, offer, formatPrice }) {
           {target && <button type="button" onClick={() => watch.save(game.id, null)}>Eliminar</button>}
         </form>
         <p>Aviso en este navegador al abrir la página y cada 5 minutos mientras esté visible. Solo juegos nuevos.</p>
+        <NoticeControls settings={watch.notifications}/>
         {watch.error && <p role="alert">El navegador no pudo guardar el cambio.</p>}
       </div>
     </section>

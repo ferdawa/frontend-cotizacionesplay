@@ -298,3 +298,27 @@ test("la alerta compara solo juegos nuevos y permite eliminar el objetivo", asyn
   fireEvent.click(screen.getByText("Eliminar"));
   expect(screen.queryByText(/Objetivo alcanzado/)).toBeNull();
 });
+
+test("ordena bajadas de nuevos, distingue récords y precios por tienda", async () => {
+  localStorage.clear();
+  const games = [
+    { id: 11, name: "Primero", platform: "PS5", releaseDate: "2099-05-10",
+      prices: [{ store: "Paris", price: 45000 }, { store: "Sniper", price: 60000 }],
+      priceTrend: { previous: 50000, historicalLow: 40000, average: 50000, days: 5 } },
+    { id: 12, name: "Segundo", platform: "PS5", prices: [
+      { store: "Paris", price: 9000, condition: "used" }, { store: "Paris", price: 30000 }],
+      priceTrend: { previous: 60000, historicalLow: 30000, average: 50000, days: 5 } }
+  ];
+  axios.get.mockResolvedValue({ data: { data: games } });
+  render(<App/>);
+  fireEvent.click(await screen.findByRole("button", { name: /Mayores bajadas/ }));
+  expect(screen.getAllByRole("article")[0]).toHaveTextContent("Segundo");
+  expect(screen.getAllByRole("article")[0]).toHaveTextContent("40%");
+  fireEvent.click(screen.getByRole("button", { name: /Mínimos históricos/ }));
+  expect(screen.getAllByRole("article")).toHaveLength(1);
+  expect(screen.getByRole("article")).toHaveTextContent("Segundo");
+  fireEvent.click(screen.getByRole("button", { name: /Próximos lanzamientos/ }));
+  expect(screen.getByRole("article")).toHaveTextContent("2099");
+  fireEvent.change(screen.getByLabelText("Tienda"), { target: { value: "Sniper" } });
+  expect(screen.getByRole("article")).toHaveTextContent("60.000");
+});

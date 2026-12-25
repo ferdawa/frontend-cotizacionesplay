@@ -124,3 +124,10 @@ Selecciona el juego y su plataforma. Pega una ficha pública de cualquiera de la
 En **Catálogo**, edita el título, los alias, la plataforma, la edición y la URL de la portada. Crea una ficha independiente para cada variante para evitar mezclar historiales. Eliminar retira el juego del listado y conserva su historial.
 
 En **Enlaces**, usa **Actualizar solo** para consultar y publicar los precios de una tienda sin modificar las otras. En **Estado**, consulta el último resultado por tienda, la cola y la memoria de Node. Los diagnósticos se reinician al reiniciar el backend.
+
+## Explorar precios
+
+- **Mayores bajadas** ordena por descuento porcentual desde la consulta anterior. **Mínimos históricos** incluye empates con la mejor oferta nueva registrada. Los precios de usados y reacondicionados quedan fuera de ambas comparaciones.
+- El promedio de 30 días usa el mínimo de cada día con datos previos. Al filtrar una tienda se muestran sus precios, comparados con el historial del mercado.
+- **Próximos lanzamientos** ordena fechas en horario de Chile y muestra preventas sin fecha al final. En /admin se puede editar la fecha y marcar una preventa.
+- **/favoritos** y **Mis alertas** permiten activar avisos del navegador. Se guardan por dispositivo. Al abrir la página y cada cinco minutos mientras está visible se comprueban los objetivos y bajadas de favoritos. No se envían avisos con la página cerrada ni se necesita un proveedor de notificaciones.
