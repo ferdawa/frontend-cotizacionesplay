@@ -151,6 +151,10 @@ function GameForm({ game, api, token, saved, cancel }) {
             <label>Lanzamiento en Chile<input name="releaseDate" className={field} type="date" defaultValue={game?.releaseDate || ""}/></label>
             <label className="flex items-center gap-2 mb-3"><input name="preorder" type="checkbox" defaultChecked={!!game?.preorder}/> Preventa anunciada</label>
           </div>
+          <div className="grid sm:grid-cols-2 gap-x-3">
+            <label>Género<input className={field} name="genre" defaultValue={game?.genre || ""} maxLength={70}/></label>
+            <label>Desarrollador<input className={field} name="developer" defaultValue={game?.developer || ""} maxLength={100}/></label>
+          </div>
           <label>URL de portada<input name="image" className={field} maxLength={1500} placeholder="https://… o /static/…" value={image} onChange={e => setImage(e.target.value)}/></label>
           <label>Alias de búsqueda · uno por línea (máximo 8)
             <textarea name="aliases" rows={3} className={field} defaultValue={(game?.aliases || []).join("\n")}/>

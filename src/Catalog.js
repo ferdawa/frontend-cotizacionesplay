@@ -1,12 +1,10 @@
 import { NoticeControls } from "./Notifications";
-import { Comparison, launch, MarketNav, sections } from "./Market";
+import { Comparison, launch, sections } from "./Market";
 import { rating, isNew } from "./PriceWatch";
-import React, { useState } from "react";
-import { Heart, Search, Gamepad2, ChevronLeft, ChevronRight } from "lucide-react";
+import React, { useState, useEffect, useRef } from "react";
+import { Heart, Search, Gamepad2, ChevronLeft, ChevronRight, Sun, Moon, Bell, Menu, LayoutGrid, List, SlidersHorizontal, X, History, Settings, ArrowRight } from "lucide-react";
 
 const favoritesKey = "cotizacionesplay.favoritos";
-const control = "min-w-0 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-3 text-sm focus:ring-2 focus:ring-sky-400";
-
 function readFavorites() {
   try {
     const ids = JSON.parse(localStorage.getItem(favoritesKey));
@@ -67,196 +65,258 @@ export function useFavorites() {
   return { favorites, toggleFavorite, storageError };
 }
 
-export default function Catalog({ watch, visible, onlyFavorites, games, saved, navigate, normalize, formatPrice, GameCover, PlatformBadge }) {
-  const [query, setQuery] = useState("");
-  const [platform, setPlatform] = useState("");
-  const [budget, setBudget] = useState("");
-  const [order, setOrder] = useState("");
-  const { favorites, toggleFavorite } = saved;
-  const [format, setFormat] = useState("");
-  const [store, setStore] = useState("");
-  const [slide, setSlide] = useState(0);
-  const [category, setCategory] = useState("");
 
-  if (!visible) return null;
+const labels = { psstore: "PlayStation Store", mercadolibre: "Mercado Libre", weplay: "WePlay", paris: "Paris", falabella: "Falabella", abc: "ABC", lider: "Lider", "8bits": "8Bits", yoshigame: "YoshiGame", fixgames: "Fix Games", sniper: "Sniper", bestmart: "Bestmart", mathogames: "Mathogames", todojuegos: "TodoJuegos", pcfactory: "PC Factory", spdigital: "SP Digital" };
+export const shop = key => labels[key] || key;
+export const editionOf = g => g.edition || g.name.match(/(Deluxe Edition|Complete Edition|Remastered)/i)?.[0] || "Estándar";
+const local = (k, fallback) => {
+  try { return JSON.parse(localStorage.getItem("cp." + k)) ?? fallback; } catch { return fallback; }
+};
+function remember(k, v) {
+  try { localStorage.setItem("cp." + k, JSON.stringify(v)); } catch { /* Session only */ }
+}
 
+export function matchesText(game, query) {
   const term = searchable(query);
-  const availableStores = [...new Set(games.flatMap(g => normalize(g.prices).map(o => o.store)).filter(Boolean))].sort();
-  const matches = games.filter(game =>
-    (!platform || game.platform === platform) &&
-    (!onlyFavorites || favorites.includes(game.id)) &&
-    [game.name, ...(game.aliases || [])].some(name => searchable(name).includes(term))
-  ).map(game => {
-    const offers = normalize(game.prices).filter(o => (!store || o.store === store) && (!format || (o.format || "physical") === format));
-    const regular = summarizeGame(game, offers);
-    const fresh = summarizeGame(game, offers.filter(o => isNew(o) && o.format !== "digital"));
-    return { regular, fresh: { ...fresh, pre: regular.pre }, hasOffers: offers.length > 0 };
-  }).filter(row => (!store && !format) || row.hasOffers);
-  const market = matches.map(row => row.fresh).filter(item => !budget || item.price <= Number(budget));
-  const preCount = matches.filter(({ regular }) => regular.pre && (!budget || regular.price <= Number(budget))).length;
-  const listing = ["sale", "low", "min"].includes(category) ? market :
-    matches.map(row => row.regular).filter(item => !budget || item.price <= Number(budget));
-
-  const results = listing.filter(item => {
-    if (category === "alerts") return watch.targets[item.game.id] || watch.targets["digital-" + item.game.id];
-    if (category === "min") return item.minimum;
-    if (category === "sale") return item.discount > 0;
-    if (category === "low") return item.low;
-    if (category === "pre") return item.pre;
-    return true;
+  return [game.name, ...(game.aliases || [])].some(value => {
+    const text = searchable(value);
+    if (text.includes(term)) return true;
+    if (term.length < 4 || term.length > 100) return false;
+    // One insertion, deletion, replacement or adjacent transposition in a title.
+    for (let start = 0; start <= text.length - term.length + 1; start++) {
+      const part = text.slice(start, start + term.length + 1);
+      let i = 0;
+      while (i < term.length && part[i] === term[i]) i++;
+      if (part.slice(i).startsWith(term.slice(i + 1)) ||
+          part.slice(i + 1).startsWith(term.slice(i + 1)) ||
+          part.slice(i + 1).startsWith(term.slice(i)) ||
+          (term[i] === part[i + 1] && term[i + 1] === part[i] && part.slice(i + 2).startsWith(term.slice(i + 2)))) return true;
+    }
+    return false;
   });
-  const featured = results.filter(item => item.discount > 0)
-    .sort((a, b) => b.discount - a.discount).slice(0, 3);
+}
 
-  if (!order && category === "sale") results.sort((a, b) => b.discount - a.discount || (b.previous - b.price) - (a.previous - a.price));
-  if (!order && category === "pre") results.sort((a, b) => (a.game.releaseDate || "9999").localeCompare(b.game.releaseDate || "9999"));
-  if (order) {
-    results.sort((a, b) => {
-      if (!a.price || !b.price) return Number(!a.price) - Number(!b.price);
-      if (order === "discount") return b.discount - a.discount || a.price - b.price;
-      return order === "asc" ? a.price - b.price : b.price - a.price;
+function Header({ games, query, setQuery, navigate, go, active, saved, normalize, formatPrice, visible }) {
+  const [open, setOpen] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const [index, setIndex] = useState(-1);
+  const [recent, setRecent] = useState(() => local("recent", []));
+  const [light, setLight] = useState(() => local("light", false));
+  useEffect(() => {
+    document.documentElement.dataset.theme = light ? "light" : "dark";
+    remember("light", light);
+  }, [light]);
+  const choices = query.trim() ? games.filter(g => matchesText(g, query)).slice(0, 6) :
+    recent.map(id => games.find(g => g.id === id)).filter(Boolean);
+  function choose(g) {
+    const next = [g.id, ...recent.filter(id => id !== g.id)].slice(0, 5);
+    remember("recent", next);
+    setRecent(next); setOpen(false); setIndex(-1); setQuery("");
+    navigate(null, gamePath(g));
+  }
+  function select(value) { go(value); setMenu(false); setOpen(false); }
+  const count = games.filter(g => saved.favorites.includes(g.id)).length;
+  return <header className="cp-top">
+    <div className="cp-width cp-row">
+      <button className="cp-mobile" aria-expanded={menu} aria-label="Menú" onClick={() => setMenu(!menu)}><Menu/></button>
+      <button className="cp-brand" onClick={() => select("")}><Gamepad2 size={34}/><span>Cotizaciones<b>Play</b></span></button>
+      <form className="cp-search" onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}
+        onSubmit={e => { e.preventDefault(); if (open && choices[index]) choose(choices[index]); else { setOpen(false); if (!visible) go("search"); } }}>
+        <input type="search" aria-label="Buscar juego" autoComplete="off" placeholder="¿Qué juego estás buscando?"
+          value={query} onFocus={() => setOpen(true)} onChange={e => { setQuery(e.target.value); setOpen(true); setIndex(-1); }}
+          onKeyDown={e => {
+            if (e.key === "Escape") setOpen(false);
+            if (choices.length && ["ArrowDown","ArrowUp"].includes(e.key)) {
+              e.preventDefault(); setOpen(true); setIndex((index + (e.key === "ArrowDown" ? 1 : -1) + choices.length) % choices.length);
+            }
+          }}/>
+        <button className="cp-submit" aria-label="Buscar"><Search size={20}/></button>
+        {open && choices.length > 0 && <div className="cp-suggest">
+          {!query && <div><History size={15}/> Recientes <button type="button" onClick={() => { setRecent([]); remember("recent", []); }}>Borrar</button></div>}
+          {choices.map((g,i) => {
+            const best = normalize(g.prices)[0];
+            return <button key={g.id} type="button" className={index === i ? "picked" : ""} onClick={() => choose(g)}>
+              {g.image && <img src={g.image} alt=""/>}<span>{g.name}<small>{g.platform}</small></span>
+              <b>{best ? (best.fx ? "≈ " : "") + formatPrice(best.price) : "Sin precio"}</b>
+            </button>;
+          })}
+        </div>}
+      </form>
+      <div className="cp-icons">
+        <button aria-label={"Favoritos (" + count + ")"} title="Favoritos" aria-pressed={active === "favorites"} onClick={() => select(active === "favorites" ? "" : "favorites")}><Heart/>{count > 0 && <sup>{count}</sup>}</button>
+        <button aria-label="Mis alertas" title="Mis alertas" onClick={() => select("alerts")}><Bell/></button>
+        <button title={light ? "Modo oscuro" : "Modo claro"} aria-label={light ? "Modo oscuro" : "Modo claro"} onClick={() => setLight(!light)}>{light ? <Moon/> : <Sun/>}</button>
+        <a aria-label="Administración" title="Administración" href="/admin" onClick={navigate}><Settings/></a>
+      </div>
+    </div>
+    <nav className={menu ? "cp-links opened" : "cp-links"} aria-label="Categorías">
+      {[["","Videojuegos"],["PS5","PS5"],["PS4","PS4"],["physical","Físicos"],["digital","Digitales"],...sections.map(s => [s.id,s.title])].map(([id,text]) =>
+        <button key={id} aria-pressed={active === id} onClick={() => select(id)}>{text}</button>)}
+    </nav>
+  </header>;
+}
+
+function Facet({ title, options, values, change, expanded = false }) {
+  const [open, setOpen] = useState(expanded);
+  if (!options.length) return null;
+  return <section className="cp-facet">
+    <button aria-expanded={open} onClick={() => setOpen(!open)}>{title} {values.length > 0 && " (" + values.length + ")"}<ChevronRight size={16}/></button>
+    {open && <div>{options.map(([key,label]) => <label key={key}><input type="checkbox" checked={values.includes(key)}
+      onChange={() => change(values.includes(key) ? values.filter(v => v !== key) : [...values,key])}/>{label}</label>)}</div>}
+  </section>;
+}
+
+const empty = { platform: [], format: [], store: [], state: [], genre: [], developer: [], year: [], edition: [], minimum: "", maximum: "", stock: "", deals: false };
+const includes = (arr, key) => !arr.length || arr.includes(key);
+const yearOf = game => game.releaseDate?.slice(0,4);
+const numeric = value => value.replace(/\D/g,"").slice(0,9);
+
+export default function Catalog({ watch, visible, onlyFavorites, games, saved, navigate, normalize, formatPrice, GameCover }) {
+  const [query,setQuery] = useState("");
+  const [filters,setFilters] = useState(empty);
+  const [category,setCategory] = useState("");
+  const [order,setOrder] = useState("");
+  const [list,setList] = useState(() => local("list", false));
+  const [size,setSize] = useState(20);
+  const [page,setPage] = useState(0);
+  const [opened,setOpened] = useState(false);
+  const drawer = useRef(null);
+  const change = (field,value) => { setFilters(old => ({ ...old, [field]: value })); setPage(0); };
+  function go(key) {
+    if (key !== "search") setQuery("");
+    setFilters({ ...empty, platform: ["PS4","PS5"].includes(key) ? [key] : [], format: ["digital","physical"].includes(key) ? [key] : [] });
+    setCategory(["low","sale","pre","alerts","min"].includes(key) ? key : "");
+    setOrder(""); setPage(0);
+    const path = key === "favorites" ? "/favoritos" : "/";
+    if (window.location.pathname !== path || window.location.hash) navigate(null, path);
+  }
+  const active = onlyFavorites ? "favorites" : category || filters.platform[0] || filters.format[0] || "";
+  const header = <Header {...{games, query, navigate, go, active, saved, normalize, formatPrice, visible}}
+    setQuery={value => { setQuery(value); setPage(0); }}/>;
+  if (!visible) return header;
+  const stored = games.map(game => ({ game, offers: normalize(game.prices) }));
+  const stores = [...new Set(stored.flatMap(row => row.offers.map(o => o.store)).filter(Boolean))].sort();
+  const values = fn => [...new Set(games.map(fn).filter(Boolean))].sort().map(v => [v,v]);
+  const groups = [
+    ["platform","Plataforma",[["PS5","PS5"],["PS4","PS4"]],true],
+    ["format","Formato",[["physical","Físico"],["digital","Digital"]],true],
+    ["state","Estado",[["new","Nuevo"],["used","Usado"],["refurbished","Reacondicionado"]],true],
+    ["store","Tiendas", stores.map(v => [v,shop(v)])],
+    ["genre","Género",values(g=>g.genre)],["developer","Desarrollador",values(g=>g.developer)],
+    ["year","Año de lanzamiento",values(yearOf).reverse()],["edition","Edición",values(editionOf)]
+  ];
+  const filtered = stored.filter(({game:g}) => (!onlyFavorites || saved.favorites.includes(g.id)) &&
+    matchesText(g,query) && includes(filters.platform,g.platform) && includes(filters.genre,g.genre) &&
+    includes(filters.developer,g.developer) && includes(filters.year,yearOf(g)) && includes(filters.edition,editionOf(g)) &&
+    (category !== "alerts" || watch.targets[g.id] || watch.targets["digital-"+g.id]))
+    .map(({game,offers}) => {
+      const scoped = offers.filter(o => includes(filters.store,o.store) && includes(filters.format,o.format || "physical")
+        && includes(filters.state,o.condition || "new") && (filters.stock !== "verified" || o.availability === "stock"));
+      const subset = ["min","low","sale"].includes(category) ? scoped.filter(o=>isNew(o) && o.format !== "digital") : scoped;
+      return { ...summarizeGame(game,subset), available:offers.length, best:subset[0] };
+    }).filter(row => {
+      if (filters.stock === "missing" && row.available) return false;
+      if (!row.price && (filters.minimum || filters.maximum || filters.deals || filters.format.length || filters.state.length || filters.store.length || ["verified","available"].includes(filters.stock))) return false;
+      if (filters.minimum && row.price < Number(filters.minimum)) return false;
+      if (filters.maximum && row.price > Number(filters.maximum)) return false;
+      if (filters.deals && !(row.discount || row.best?.normalPrice > row.price)) return false;
+      return !["min","low","sale","pre"].includes(category) || row[category === "min" ? "minimum" : category];
     });
-  }
-
-  const slides = featured.length ? featured : results.filter(item => item.game.image).slice(0, 4);
-  const active = slides.length ? slides[slide % slides.length] : null;
-  const showHero = active && !format && !store && !term && !onlyFavorites && !category && !budget && !platform && !order;
-  function reset() {
-    setFormat(""); setQuery(""); setBudget(""); setCategory(""); setStore(""); setPlatform(""); setOrder("");
-  }
-  const heading = sections.find(s => s.id === category)?.title;
-  return (
-    <main id="catalogo" className="mb-10">
-      <header className="catalog-nav">
-        <h1><Gamepad2 size={29} />Cotizaciones<span>Play</span></h1>
-        <label className="relative">
-          <Search size={18} className="absolute top-3.5 left-3 text-zinc-400" />
-          <input type="search" aria-label="Buscar juego" placeholder="Buscar un juego…"
-            className={control + " w-full pl-10"} value={query}
-            onChange={event => setQuery(event.target.value)} />
-        </label>
-        <button aria-pressed={onlyFavorites} onClick={() => { reset(); navigate(null, onlyFavorites ? "/" : "/favoritos"); }}
-          className={control + " flex items-center justify-center gap-2 aria-pressed:text-pink-300"}>
-          <Heart size={16} fill={onlyFavorites ? "currentColor" : "none"} />
-          {onlyFavorites ? "Volver al catálogo" : "Favoritos (" + games.filter(g => favorites.includes(g.id)).length + ")"}
-        </button>
-      </header>
-      {showHero && (
-        <section className="spotlight" aria-label="Juegos destacados">
-          {active.game.image && <img key={active.game.id} src={active.game.image} alt="" />}
-          <div className="spot-copy">
-            <p>{featured.length ? "Ofertas destacadas" : "Juegos destacados"}</p>
-            <h2>{active.game.name}</h2>
-            <div className="flex items-center gap-3 flex-wrap">
-              <span>{active.game.platform}</span>
-              {active.price && <strong>{active.digital ? "Digital " : "Físico "}{active.estimate && "≈ "}{formatPrice(active.price)}</strong>}
-              {active.condition}
-              {active.discount > 0 && <span className="text-emerald-300">−{active.discount}%</span>}
+  const sorted = order || (category === "sale" ? "discount" : category === "pre" ? "date" : "");
+  if (sorted) filtered.sort((a,b) => {
+    if (sorted === "date") return (a.game.releaseDate || "9999").localeCompare(b.game.releaseDate || "9999");
+    if (sorted === "name") return a.game.name.localeCompare(b.game.name,"es");
+    if (!a.price || !b.price) return Number(!a.price)-Number(!b.price);
+    if (sorted === "discount") return b.discount-a.discount || a.price-b.price;
+    return sorted === "desc" ? b.price-a.price : a.price-b.price;
+  });
+  const count = filtered.length;
+  const maxPage = Math.max(0, Math.ceil(count/size)-1);
+  const current = Math.min(page,maxPage);
+  const start = current*size;
+  const featured = !category && !onlyFavorites && !query && !order && Object.values(filters).every(v=>!v || v.length===0) && filtered.filter(r=>r.discount).sort((a,b)=>b.discount-a.discount)[0];
+  const title = onlyFavorites ? "Mis favoritos" : category === "alerts" ? "Mis alertas" : category === "min" ? "Mínimos de 30 días" : sections.find(s=>s.id===category)?.title || "Videojuegos";
+  const ceiling = Math.ceil(Math.max(10000,...stored.flatMap(r=>r.offers.map(o=>o.price)))/10000)*10000;
+  const panel = <div className="cp-fields">
+    <div className="cp-count"><b aria-live="polite">{count} resultados</b><button onClick={() => {setFilters(empty);setQuery("");setPage(0);setCategory("");}}>Borrar filtros</button></div>
+    <h3>Precio</h3>
+    <div className="cp-money">{["minimum","maximum"].map((field,i)=><input key={field} inputMode="numeric"
+      placeholder={i ? "Máximo $" : "Mínimo $"} aria-label={i ? "Precio máximo en pesos" : "Precio mínimo en pesos"}
+      value={filters[field]} onChange={e=>change(field,numeric(e.target.value))}/>)}</div>
+    <div className="cp-range">
+      {["minimum","maximum"].map((field,i)=><input type="range" key={field} min="0" max={ceiling} step="1000"
+        aria-label={i?"Ajustar máximo":"Ajustar mínimo"} value={filters[field] || (i?ceiling:0)}
+        onChange={e=>change(field,String(i?Math.max(+filters.minimum,+e.target.value):Math.min(+(filters.maximum||ceiling),+e.target.value)))}/>)}
+    </div>
+    <label>Disponibilidad<select value={filters.stock} onChange={e=>change("stock",e.target.value)}>
+      <option value="">Todas</option><option value="available">Con ofertas</option><option value="verified">Stock confirmado</option><option value="missing">Sin ofertas</option>
+    </select></label>
+    <label><input type="checkbox" checked={filters.deals} onChange={e=>change("deals",e.target.checked)}/>Solo descuentos</label>
+    {groups.map(([key,label,options,expanded])=><Facet key={key} title={label} options={options} values={filters[key]} change={v=>change(key,v)} expanded={expanded}/>)}
+    <button className="cp-min" aria-pressed={category==="min"} onClick={()=>setCategory(category==="min"?"":"min")}>Mínimos de 30 días</button>
+  </div>;
+  function turn(delta) { setPage(current+delta); window.scrollTo(0,0); }
+  return <>
+    {header}
+    <main id="catalogo">
+      <div className="cp-crumb"><button onClick={()=>go("")}>Inicio</button> / {title}</div>
+      <h1>{title}</h1>
+      {(onlyFavorites || category==="alerts") && <NoticeControls settings={watch.notifications}/>}
+      <div className="cp-layout">
+        <aside aria-label="Filtros">{panel}</aside>
+        <section className="cp-results">
+          <div className="cp-tools">
+            <button className="cp-mobile cp-blue" onClick={()=>{setOpened(true);drawer.current.showModal();}}><SlidersHorizontal size={16}/> Filtrar ({count})</button>
+            <select aria-label="Ordenar por" value={sorted} onChange={e=>{setOrder(e.target.value);setPage(0);}}>
+              <option value="">Ordenar por</option><option value="asc">Menor precio</option><option value="desc">Mayor precio</option>
+              <option value="discount">Mayor descuento</option><option value="date">Fecha de estreno</option><option value="name">Nombre A–Z</option>
+            </select>
+            <div className="cp-view">{[LayoutGrid,List].map((Icon,i)=><button key={i} aria-label={i?"Vista de lista":"Vista de cuadrícula"} aria-pressed={list===!!i}
+              onClick={()=>{setList(!!i);remember("list",!!i);}}><Icon size={18}/></button>)}</div>
+            <div className="cp-pages"><label>Por página <select value={size} onChange={e=>{setSize(Number(e.target.value));setPage(0);}}>{[12,20,40,80].map(n=><option key={n}>{n}</option>)}</select></label>
+              <span>{count ? start+1 : 0}–{Math.min(count,start+size)} de {count}</span>
+              <button aria-label="Página anterior" disabled={!current} onClick={()=>turn(-1)}><ChevronLeft/></button>
+              <button aria-label="Página siguiente" disabled={current===maxPage} onClick={()=>turn(1)}><ChevronRight/></button>
             </div>
-            <a href={gamePath(active.game)} onClick={navigate}>Ver precios →</a>
           </div>
-          {slides.length > 1 && <div className="spot-controls">
-            <button aria-label="Anterior" onClick={() => setSlide((slide + slides.length - 1) % slides.length)}><ChevronLeft /></button>
-            <button aria-label="Siguiente" onClick={() => setSlide((slide + 1) % slides.length)}><ChevronRight /></button>
-          </div>}
-        </section>
-      )}
-      {onlyFavorites && <section className="saved-heading">
-        <h2>Mis favoritos</h2><p>Guardados en este navegador. Crea una alerta desde la ficha de cada juego.</p>
-        <NoticeControls settings={watch.notifications} />
-      </section>}
-      <MarketNav preCount={preCount} items={market} category={category} select={value => { setCategory(value); setOrder(""); }}/>
-      <div className="catalog-tools">
-        <h2 className="text-xl font-bold" aria-live="polite">
-          {heading || (category === "alerts" ? "Mis alertas" : onlyFavorites ? "Juegos guardados" : "Catálogo")} <span className="text-zinc-400 text-sm">({results.length})</span>
-        </h2>
-        <select aria-label="Plataforma" className={control} value={platform}
-          onChange={event => setPlatform(event.target.value)}>
-          <option value="">Todas las plataformas</option>
-          <option>PS5</option><option>PS4</option>
-        </select>
-        <select aria-label="Formato" className={control} value={format} onChange={e => { setFormat(e.target.value); setCategory(""); }}>
-          <option value="">Todos los formatos</option><option value="physical">Físico</option><option value="digital">Digital</option>
-        </select>
-        <select aria-label="Tienda" className={control} value={store} onChange={e => setStore(e.target.value)}>
-          <option value="">Todas las tiendas</option>
-          {availableStores.map(name => <option key={name} value={name}>{name === "psstore" ? "PlayStation Store" : name}</option>)}
-        </select>
-        <input aria-label="Precio máximo en pesos" inputMode="numeric" placeholder="Máximo $ CLP"
-          className={control} value={budget}
-          onChange={event => setBudget(event.target.value.replace(/\D/g, ""))} />
-        <select className={control} aria-label="Ordenar por" value={order}
-          onChange={event => setOrder(event.target.value)}>
-          <option value="">Orden original</option>
-          <option value="asc">Menor precio</option>
-          <option value="desc">Mayor precio</option>
-          <option value="discount">Mayor descuento</option>
-        </select>
-      </div>
-      <div className="catalog-tabs">
-        {[["", "Todos"], ["min", "Mínimos de 30 días"], ["alerts", "Mis alertas"]].map(([value, label]) =>
-          <button key={value} aria-pressed={category === value} onClick={() => setCategory(value)}>{label}</button>
-        )}
-      </div>
-      {category === "alerts" && !onlyFavorites && <NoticeControls settings={watch.notifications} />}
-      {store && <p className="text-sm text-zinc-400 mb-4">Precios de {store}. Las comparaciones usan el historial de todas las tiendas.</p>}
-      {["sale", "low", "min"].includes(category) && <p className="text-sm text-zinc-400 mb-4">
-        Solo juegos físicos nuevos. {category === "sale" ? "El porcentaje compara el precio actual con el mínimo de la consulta anterior." :
-          "Se incluyen los juegos que igualan su precio mínimo."}
-      </p>}
-      {!results.length && (
-        <div className="text-center py-8">
-          <p>{onlyFavorites && !favorites.length ? "Marca un corazón para guardar tu primer juego." :
-            category === "sale" ? "No hay bajadas de precio desde la última consulta para esta selección." :
-            category === "pre" ? "No hay próximos estrenos ni preventas registrados para esta selección." :
-            "No encontramos juegos con esos filtros."}</p>
-          <button className="text-sky-400 mt-3" onClick={() => {
-            reset();
-            if (onlyFavorites) navigate(null, "/");
-          }}>Ver todos los juegos</button>
-        </div>
-      )}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 md:gap-5">
-        {results.map(({ game, price, stores, condition, previous, discount, minimum, low, pre, digital, estimate, other }) => {
-          const label = !condition && !digital && rating(price, game.priceTrend);
-          const isSaved = favorites.includes(game.id);
-          return (
-            <article key={game.id} className="relative min-w-0">
-              <a href={gamePath(game)} onClick={navigate}
-                className="flex h-full flex-col overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900 hover:border-sky-400 aria-current:border-sky-400 transition-colors">
-                <GameCover game={game} className="aspect-[2/3] w-full" />
-                <div className="flex flex-1 flex-col p-3 gap-2">
-                  <PlatformBadge platform={game.platform} className="self-start" />
-                  <h3 className="text-sm font-semibold leading-snug">{game.name}</h3>
-                  {pre && <span className="text-xs text-sky-300">{pre}</span>}
-                  <div className="mt-auto">
-                    {discount > 0 && <div className="text-xs mb-1">
-                      <del className="text-zinc-400">{formatPrice(previous)}</del>
-                      <span className="ml-2 text-emerald-300">−{discount}%</span>
-                    </div>}
-                    <strong className="block text-lg md:text-xl">{price ? (estimate ? "≈ " : "") + formatPrice(price) : "Sin precio"}</strong>
-                    {price && <p className="text-xs text-zinc-300">
-                      {digital ? "Digital" : "Físico"} · {condition || "Nuevo"}{stores > 0 && " · " + stores + (stores === 1 ? " tienda" : " tiendas")}
-                    </p>}
-                    {other && <p className="text-xs text-sky-200 mt-1">{digital ? "Físico" : "Digital"} {other.fx && "≈ "}{formatPrice(other.price)} {other.conditionLabel}</p>}
-                    {watch.targets["digital-" + game.id] && <p className="text-xs text-sky-200">Alerta digital · {formatPrice(watch.targets["digital-" + game.id])}</p>}
-                    {watch.targets[game.id] && <p className="text-xs text-sky-200">Alerta física · {formatPrice(watch.targets[game.id])}</p>}
-                    {!condition && !digital && <Comparison price={price} trend={game.priceTrend} formatPrice={formatPrice}/>}
-                    {low && label?.[0] !== "Mínimo histórico" && <p className="text-xs mt-1 text-emerald-300">Mínimo histórico</p>}
-                    {label && <p className={"text-xs mt-1 " + label[1]}>{label[0]}</p>}
-                    {minimum && !low && label?.[0] !== "Mínimo histórico" && <p className="text-xs mt-1 text-emerald-300">Mínimo de 30 días</p>}
+          {featured && <a className="cp-promo" href={gamePath(featured.game)} onClick={navigate}>
+            <strong>Ofertas destacadas</strong><span>{featured.game.name}</span><b>−{featured.discount}%</b><ArrowRight size={16}/></a>}
+          {["min","low","sale"].includes(category) && <p className="cp-note">Copias físicas nuevas · Historial de todas las tiendas</p>}
+          {!count && <div className="cp-empty">{onlyFavorites && !saved.favorites.length ? "Guarda un juego con el corazón para verlo aquí." : "No hay juegos para esta selección."}
+            <button onClick={()=>go("")}>Ver todos los juegos</button></div>}
+          <div className={"cp-grid"+(list?" cp-list":"")}>
+            {filtered.slice(start,start+size).map(({game:g,price,discount,previous,stores:n,condition,digital,estimate,other,low,minimum,pre,best})=>{
+              const favorite = saved.favorites.includes(g.id);
+              const label = !condition && !digital && rating(price,g.priceTrend);
+              const target = watch.targets[g.id] || watch.targets["digital-"+g.id];
+              return <article key={g.id}>
+                <a href={gamePath(g)} onClick={navigate}>
+                  <GameCover game={g} className="cp-cover"/>
+                  <div className="cp-info">
+                    <h2>{g.name}</h2>
+                    <div className="cp-platform">{g.platform} {g.genre && " · "+g.genre}</div>
+                    {price && <small>Desde {discount>0 && <><del>{formatPrice(previous)}</del> <b>−{discount}%</b></>}</small>}
+                    <strong>{price ? (estimate?"≈ ":"")+formatPrice(price) : "Sin precio"}</strong>
+                    {price && <p>{digital?"Digital":"Físico"} · {condition || "Nuevo"} · {n} {n===1?"tienda":"tiendas"}</p>}
+                    {other && <p>{digital?"Físico":"Digital"} {other.fx && "≈ "}{formatPrice(other.price)}</p>}
+                    {pre && <p>{pre}</p>}
+                    {target && <p>Alerta · {formatPrice(target)}</p>}
+                    {low ? <em>Mínimo histórico</em> : minimum ? <em>Mínimo de 30 días</em> : label ? <em>{label[0]}</em> : null}
+                    {best?.normalPrice>price && !discount && <p>Normal <del>{formatPrice(best.normalPrice)}</del></p>}
+                    {!condition && !digital && <Comparison price={price} trend={g.priceTrend} formatPrice={formatPrice}/>}
                   </div>
-                </div>
-              </a>
-              <button aria-label={(isSaved ? "Quitar de favoritos " : "Guardar en favoritos ") + game.name + " " + game.platform}
-                aria-pressed={isSaved} onClick={() => toggleFavorite(game.id)}
-                className="absolute top-2 right-2 rounded-full bg-black/80 p-2.5 hover:text-pink-300 aria-pressed:text-pink-400">
-                <Heart size={19} fill={isSaved ? "currentColor" : "none"} />
-              </button>
-            </article>
-          );
-        })}
+                  <span className="cp-blue">Ver precios</span>
+                </a>
+                <button className="cp-heart" aria-pressed={favorite} aria-label={(favorite?"Quitar de favoritos ":"Guardar en favoritos ")+g.name+" "+g.platform} onClick={()=>saved.toggleFavorite(g.id)}><Heart size={19} fill={favorite?"currentColor":"none"}/></button>
+              </article>;
+            })}
+          </div>
+        </section>
       </div>
+      <dialog ref={drawer} onClose={()=>setOpened(false)} className="cp-drawer" aria-label="Filtros móviles">
+        <div><strong>Filtrar juegos</strong><button aria-label="Cerrar filtros" onClick={()=>drawer.current.close()}><X/></button></div>
+        {opened && panel}<button className="cp-blue" onClick={()=>drawer.current.close()}>Ver {count} resultados</button>
+      </dialog>
     </main>
-  );
+  </>;
 }

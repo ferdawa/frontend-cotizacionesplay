@@ -13,7 +13,7 @@ El catálogo muestra el mejor precio disponible, su condición y la cantidad de 
 1. **Punto de entrada de estado y datos ([`src/App.js`](src/App.js))**:
    - Configura `API_URL = process.env.REACT_APP_API_URL || "http://localhost:3001"`.
    - Al montar, llama `GET ${API_URL}/api/games` e carga el catálogo y los cooldowns de `game.nextUpdateAvailable`. La selección se deriva del enlace del juego o del primer juego del catálogo.
-   - Al seleccionar un juego (o cambiar `historyDays` o tras actualizar precios), llama `GET ${API_URL}/api/games/:id/history` con `{ limit: 500, order: "asc", days }` (cancelando respuestas obsoletas si el usuario cambia rápido de juego).
+   - Al seleccionar un juego (o cambiar `historyDays` o tras actualizar precios), llama `GET ${API_URL}/api/games/:id/history` con `{ series: "daily", days }` (cancelando respuestas obsoletas si el usuario cambia rápido de juego).
    - `normalizePriceOffers(prices)` aplana `prices` (soporta tanto objetos anidados `{ store, results: [...] }` del backend actual como ofertas planas) y ordena de menor a mayor precio.
    - `GameCover` muestra la carátula y un fallback estilizado con título y plataforma si `game.image` falta o falla `onError`.
    - Al pulsar **Actualizar Precios**, llama `POST ${API_URL}/api/games/:id/update`, actualiza precios en estado, maneja errores parciales por tienda y `429` de cooldown, y refresca el historial.
@@ -22,7 +22,7 @@ El catálogo muestra el mejor precio disponible, su condición y la cantidad de 
 3. **Historial de precios por día ([`src/PriceHistorySection.js`](src/PriceHistorySection.js))**:
    - Se renderiza debajo del bloque de carátula y precios actuales.
    - `aggregateHistoryByDay(entries)` agrupa los registros por día calendario local (`YYYY-MM-DD`), calcula el mínimo diario global, el mínimo nuevo y el mínimo por tienda en cada día.
-   - Incluye selectores de rango (`7 días`, `30 días`, `90 días`, `Todo`), filtro dinámico por tienda, 4 tarjetas KPI (**Mínimo histórico**, **Mínimo nuevo**, **Máximo histórico**, **Mejor actual**), gráfico SVG interactivo con hover (`DailyPriceChart`, sin librerías externas) y lista cronológica inversa por día con variación respecto al día anterior.
+   - El servidor agrupa por día de Chile, formato y tienda. El gráfico SVG compara mínimos diarios con filtros por tienda y estado, rangos de 7, 30, 90 y 365 días e historial completo.
 4. **Tema visual y badges**:
    - Paleta oscura `zinc-950` / `zinc-900` / `zinc-800` con acento azul PlayStation (`#0070d1` / `#38bdf8`).
    - Badges de condición: `Usado` (`bg-red-600 text-white`) y `Reacondicionado` (`bg-amber-600 text-white`).
@@ -139,3 +139,7 @@ Filtra por formato en el catálogo o compara ambas opciones en la ficha. La dife
 Los importes con ≈ son estimaciones en pesos chilenos. La ficha muestra el precio original en USD, la tasa y la fecha. Cada formato tiene su propio objetivo de precio e historial. Los objetivos anteriores y los registros históricos sin formato se consideran físicos.
 
 En Administración → Enlaces, utiliza la dirección de PlayStation Store Chile con la ruta /es-cl/product/ para añadir o cambiar la edición digital. PC Factory y SP Digital solo se consultan si hay una ficha guardada.
+
+## Catálogo y diseño
+
+La cuadrícula usa cuatro columnas en escritorio y dos hasta 720 px. Los filtros pasan a un diálogo hasta 900 px. El navegador recuerda tema, vista, favoritos y sugerencias recientes. La especificación visual está en [Design DNA](docs/design-dna.json). La herramienta se usa localmente y no se requiere para compilar ni desplegar.

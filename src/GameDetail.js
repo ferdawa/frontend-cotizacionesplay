@@ -57,6 +57,7 @@ export default function GameDetail({ watch, game, offers, saved, formatPrice, Ga
         <div>
           <span className="text-sky-300 font-semibold">{game.platform}</span>
           <h1>{game.name}</h1>
+          <dl>{[["Género",game.genre],["Desarrollador",game.developer],["Estreno",game.releaseDate?.split("-").reverse().join("/")],["Edición",game.edition]].map(([label,value])=>value && <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
           {launch(game, offers) && <p className="text-sky-300">{launch(game, offers)}</p>}
           {best && <p className="mb-3">Desde <strong className="text-2xl">{best.fx && "≈ "}{formatPrice(best.price)}</strong></p>}
           {game.lastUpdate && <p className="text-sm text-zinc-400">Actualizado el {new Date(game.lastUpdate).toLocaleString("es-CL")}</p>}
@@ -72,8 +73,7 @@ export default function GameDetail({ watch, game, offers, saved, formatPrice, Ga
           </div>
           <span role="status" className="break-all">{shareMessage}</span>
         </div>
-      </section>
-      <section className="my-6" aria-label="Físico frente a digital">
+      <section className="cp-deals" aria-label="Físico frente a digital">
         <h2 className="font-bold text-xl mb-3">Comparar formatos · nuevos</h2>
         <div className="grid sm:grid-cols-2 gap-3">
           {[["Físico", physical], ["Digital", digital]].map(([title, item]) =>
@@ -94,6 +94,7 @@ export default function GameDetail({ watch, game, offers, saved, formatPrice, Ga
             <option value="physical">Físico</option><option value="digital">Digital</option>
           </select>
         </label>
+      </section>
       </section>
       <PriceWatch key={String(digitalAlert)} game={game} watch={watch} digital={digitalAlert} offer={digitalAlert ? digital : physical} formatPrice={formatPrice} />
       <section className="compare">
@@ -118,11 +119,15 @@ export default function GameDetail({ watch, game, offers, saved, formatPrice, Ga
                   <strong className="capitalize">{offer.store === "psstore" ? "PlayStation Store" : offer.store || offer.seller}</strong>
                   {offer.store !== "psstore" && offer.seller && offer.seller.toLowerCase() !== offer.store?.toLowerCase() && <small>Vende {offer.seller}</small>}
                   <small>{offer.name}</small>
+                  <small>{offer.availability==="stock" ? "En stock" : "Confirmar stock"}{offer.verifiedAt && " · "+new Date(offer.verifiedAt).toLocaleString("es-CL")}</small>
                 </td>
                 <td><small>{offer.format === "digital" ? "Digital" : "Físico"}</small><span className={conditionOf(offer) === "Usado" ? "bg-red-600 text-white rounded px-2" : ""}>{conditionOf(offer)}</span></td>
                 <td><strong>{offer.fx && "≈ "}{formatPrice(offer.price)}</strong>
                   {offer.originalUSD && <small>US$ {offer.originalUSD.toFixed(2)}</small>}
                   {offer.price === best.price && <small className="best">Mejor precio</small>}
+                  {offer.price > best.price && <small>+{formatPrice(offer.price-best.price)} sobre el mínimo</small>}
+                  {offer.normalPrice > offer.price && <small>Normal <del>{formatPrice(offer.normalPrice)}</del> · −{Math.round(100*(1-offer.price/offer.normalPrice))}%</small>}
+                  {offer.cardPrice && <small>Tarjeta {formatPrice(offer.cardPrice)}</small>}
                   {offer.transferPrice && <small>Transferencia {formatPrice(offer.transferPrice)}</small>}
                   {offer.paymentMethod && <small>{offer.paymentMethod}</small>}
                 </td>

@@ -179,7 +179,6 @@ function App() {
   const [historyData, setHistoryData] = useState(null);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState(null);
-  const [historyFormat, setHistoryFormat] = useState("physical");
   const [historyDays, setHistoryDays] = useState(30);
 
   const fetchGames = useCallback(async () => {
@@ -212,8 +211,7 @@ function App() {
 
   const fetchGameHistory = useCallback(async (gameId, days) => {
     if (!gameId) return null;
-    const params = { limit: 500, order: "asc" };
-    if (historyFormat === "digital") params.format = "digital";
+    const params = { series: "daily" };
     if (days) params.days = days;
 
     const response = await axios.get(`${API_URL}/api/games/${gameId}/history`, {
@@ -224,7 +222,7 @@ function App() {
       return payload;
     }
     return { history: [], summary: null };
-  }, [historyFormat]);
+  }, []);
 
   // Cargar juegos al inicio
   useEffect(() => {
@@ -411,8 +409,8 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-zinc-950 p-4 md:p-8">
-      <div className="max-w-7xl mx-auto">
+    <div className="cp-shell">
+      <div>
         {/* Error global */}
         {error && (
           <div className="bg-red-950 border border-red-700 rounded-lg p-4 mb-6 flex items-center gap-3">
@@ -448,14 +446,12 @@ function App() {
                   GameCover={GameCover} updatePrices={updatePrices} updating={updating}
                   cooldown={getRemainingCooldown(selectedGame.id)} />
                 <Links key={"links-" + selectedGame.id} api={API_URL} game={selectedGame} revision={updating} />
-                <label className="block mt-8">Formato del historial
-                  <select className="ml-3 p-2 rounded-lg bg-zinc-800" value={historyFormat} onChange={e => setHistoryFormat(e.target.value)}>
-                    <option value="physical">Físico</option><option value="digital">Digital · CLP estimado</option>
-                  </select>
-                </label>
-                <PriceHistorySection key={"history-" + historyFormat + selectedGame.id} game={selectedGame}
+                <PriceHistorySection key={"history-" + selectedGame.id} game={selectedGame}
                   historyData={historyData} loading={historyLoading} error={historyError}
                   days={historyDays} onDaysChange={setHistoryDays} formatPrice={formatPrice} />
+                <section className="cp-related">{games.filter(g=>g.id!==selectedGame.id && g.platform===selectedGame.platform)
+                  .sort((a,b)=>Number(b.genre===selectedGame.genre)-Number(a.genre===selectedGame.genre)).slice(0,4)
+                  .map(g=><a href={gamePath(g)} onClick={navigate} key={g.id}><GameCover game={g} className="cp-cover"/>{g.name}</a>)}</section>
               </>
             ) : <p role="alert">Este juego ya no está en el catálogo.</p>}
           </main>

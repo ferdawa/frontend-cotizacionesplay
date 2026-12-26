@@ -1,0 +1,436 @@
+{
+  "meta": {
+    "name": "Cotizaciones Play",
+    "description": "Comparador chileno con distribución inspirada en SoloTodo y paleta propia.",
+    "source_references": [
+      "https://www.solotodo.cl/consolas",
+      "https://www.solotodo.cl/products/31394-sony-ps4-slim-1-tb",
+      "Cotizaciones Play 36b8af6"
+    ],
+    "created_at": "2026-12-26"
+  },
+  "design_system": {
+    "color": {
+      "palette_type": "analogous",
+      "primary": {
+        "hex": "#1262dc",
+        "role": "buttons"
+      },
+      "secondary": {
+        "hex": "#55baff",
+        "role": "links"
+      },
+      "accent": {
+        "hex": "#1f75d8",
+        "role": "focus and borders"
+      },
+      "neutral": {
+        "scale": [
+          "#f9f8f7",
+          "#b0bcc2",
+          "#7c7d86",
+          "#434d5f",
+          "#18181b",
+          "#0d0d0f"
+        ],
+        "usage": "Lightest foreground on dark surfaces, inverted in optional light theme"
+      },
+      "semantic": {
+        "success": "#73e9bb",
+        "warning": "#ffce75",
+        "error": "#fda4af",
+        "info": "#88caff"
+      },
+      "surface": {
+        "background": "#0d0d0f",
+        "card": "#18181b",
+        "elevated": "#14223a"
+      },
+      "contrast_strategy": "high contrast",
+      "measurement": {
+        "k": 8,
+        "sampling": {
+          "method": "deterministic_stratified",
+          "max_pixels": 160000,
+          "sampled_pixels": 160000
+        }
+      },
+      "measured_palette": [
+        {
+          "hex": "#0d0d0f",
+          "coverage": 0.4842,
+          "role": "background"
+        },
+        {
+          "hex": "#14223a",
+          "coverage": 0.2013,
+          "role": "unassigned"
+        },
+        {
+          "hex": "#f9f8f7",
+          "coverage": 0.1286,
+          "role": "text"
+        },
+        {
+          "hex": "#434d5f",
+          "coverage": 0.058,
+          "role": "unassigned"
+        },
+        {
+          "hex": "#b0bcc2",
+          "coverage": 0.0403,
+          "role": "unassigned"
+        },
+        {
+          "hex": "#901e1a",
+          "coverage": 0.0376,
+          "role": "unassigned"
+        },
+        {
+          "hex": "#7c7d86",
+          "coverage": 0.0349,
+          "role": "unassigned"
+        },
+        {
+          "hex": "#1f75d8",
+          "coverage": 0.0152,
+          "role": "accent"
+        }
+      ]
+    },
+    "typography": {
+      "type_scale": {
+        "display": {
+          "size": 36,
+          "weight": 700,
+          "line_height": 1.2,
+          "tracking": "-.02em"
+        },
+        "heading_1": {
+          "size": 30,
+          "weight": 700,
+          "line_height": 1.2,
+          "tracking": "-.02em"
+        },
+        "heading_2": {
+          "size": 22,
+          "weight": 700,
+          "line_height": 1.2,
+          "tracking": "-.02em"
+        },
+        "heading_3": {
+          "size": 18,
+          "weight": 700,
+          "line_height": 1.2,
+          "tracking": "-.02em"
+        },
+        "body": {
+          "size": 16,
+          "weight": 400,
+          "line_height": 1.45,
+          "tracking": "normal"
+        },
+        "body_small": {
+          "size": 14,
+          "weight": 400,
+          "line_height": 1.45,
+          "tracking": "normal"
+        },
+        "caption": {
+          "size": 12,
+          "weight": 400,
+          "line_height": 1.45,
+          "tracking": "normal"
+        },
+        "overline": {
+          "size": 11,
+          "weight": 400,
+          "line_height": 1.45,
+          "tracking": "normal"
+        }
+      },
+      "font_families": {
+        "heading": "Roboto Slab, Georgia, serif",
+        "body": "system-ui, sans-serif",
+        "mono": "monospace"
+      },
+      "font_style_notes": "Compact headings, tabular prices"
+    },
+    "spacing": {
+      "base_unit": 4,
+      "scale": [
+        4,
+        8,
+        12,
+        16,
+        20,
+        24,
+        32
+      ],
+      "content_density": "compact",
+      "section_rhythm": "16px rows and 24px sections"
+    },
+    "layout": {
+      "grid_system": "sidebar + flexible grid",
+      "max_content_width": 1184,
+      "columns": [
+        4,
+        3,
+        2
+      ],
+      "gutter": 16,
+      "breakpoints": [
+        720,
+        1000
+      ],
+      "alignment_tendency": "strict grid"
+    },
+    "shape": {
+      "border_radius": {
+        "small": 4,
+        "medium": 8,
+        "large": 12,
+        "pill": 999
+      },
+      "border_usage": "1px controls",
+      "divider_style": "thin"
+    },
+    "elevation": {
+      "shadow_style": "soft",
+      "levels": {
+        "low": "flat",
+        "medium": "border",
+        "high": "dropdown shadow"
+      },
+      "depth_cues": "contrast"
+    },
+    "iconography": {
+      "style": "outline",
+      "stroke_weight": 2,
+      "size_scale": [
+        16,
+        20,
+        24
+      ],
+      "preferred_set": "Lucide"
+    },
+    "motion": {
+      "easing": "ease-out",
+      "duration_scale": {
+        "micro": 120,
+        "normal": 180,
+        "macro": 250
+      },
+      "entrance_pattern": "direct",
+      "exit_pattern": "direct",
+      "philosophy": "reduced motion"
+    },
+    "components": {
+      "button_style": "solid blue",
+      "input_style": "outlined",
+      "card_style": "cover, title, price and CTA",
+      "navigation_pattern": "global search and category bar",
+      "modal_style": "mobile filter panel",
+      "list_style": "aligned rows",
+      "component_notes": "Two columns on mobile"
+    }
+  },
+  "design_style": {
+    "aesthetic": {
+      "mood": "focused",
+      "visual_metaphor": "store shelf",
+      "era_influence": "contemporary",
+      "genre": "price comparison",
+      "personality_traits": "precise",
+      "adjectives": "clear, direct"
+    },
+    "visual_language": {
+      "complexity": "medium",
+      "ornamentation": "minimal",
+      "whitespace_usage": "compact",
+      "visual_weight_distribution": "covers and prices",
+      "focal_strategy": "price first",
+      "contrast_level": "high",
+      "texture_usage": "flat"
+    },
+    "composition": {
+      "hierarchy_method": "scale and weight",
+      "balance_type": "asymmetric",
+      "flow_direction": "top down",
+      "grouping_strategy": "filters and products",
+      "negative_space_role": "separation"
+    },
+    "imagery": {
+      "photo_treatment": "contain",
+      "illustration_style": "original covers",
+      "graphic_elements": "line icons",
+      "pattern_usage": "none",
+      "image_shape": "rectangular"
+    },
+    "interaction_feel": {
+      "feedback_style": "immediate",
+      "hover_behavior": "outline",
+      "transition_personality": "brief",
+      "loading_style": "text",
+      "microinteraction_density": "low"
+    },
+    "brand_voice_in_ui": {
+      "tone": "direct",
+      "formality": "informal",
+      "cta_style": "verbs",
+      "empty_state_approach": "explain and reset",
+      "error_tone": "specific"
+    }
+  },
+  "visual_effects": {
+    "overview": {
+      "effect_intensity": "low",
+      "performance_tier": "lightweight",
+      "fallback_strategy": "Static content and native controls",
+      "primary_technology": "CSS and SVG"
+    },
+    "background_effects": {
+      "type": "none",
+      "description": "none",
+      "technology": "none",
+      "params": {
+        "color_palette": "none",
+        "speed": "none",
+        "density": "none",
+        "opacity": "none",
+        "blend_mode": "none"
+      }
+    },
+    "particle_systems": {
+      "enabled": false,
+      "type": "none",
+      "description": "none",
+      "technology": "none",
+      "params": {
+        "count": "none",
+        "shape": "none",
+        "size_range": "none",
+        "movement_pattern": "none",
+        "color_behavior": "none",
+        "interaction": "none",
+        "spawn_area": "none"
+      }
+    },
+    "3d_elements": {
+      "enabled": false,
+      "type": "none",
+      "description": "none",
+      "technology": "none",
+      "params": {
+        "renderer": "none",
+        "lighting": "none",
+        "camera": "none",
+        "materials": "none",
+        "geometry": "none",
+        "post_processing": "none",
+        "interaction_model": "none"
+      }
+    },
+    "shader_effects": {
+      "enabled": false,
+      "type": "none",
+      "description": "none",
+      "technology": "none",
+      "params": {
+        "uniforms": "none",
+        "vertex_manipulation": "none",
+        "fragment_output": "none",
+        "noise_type": "none",
+        "distortion": "none"
+      }
+    },
+    "scroll_effects": {
+      "parallax": {
+        "enabled": false,
+        "layers": "none",
+        "depth_range": "none",
+        "speed_curve": "none"
+      },
+      "scroll_triggered_animations": {
+        "enabled": false,
+        "trigger_points": "none",
+        "animation_type": "none",
+        "scrub_behavior": "none"
+      },
+      "scroll_morphing": {
+        "enabled": false,
+        "description": "none"
+      }
+    },
+    "text_effects": {
+      "type": "none",
+      "description": "none",
+      "technology": "none",
+      "params": {
+        "split_strategy": "none",
+        "animation_per_unit": "none",
+        "stagger": "none",
+        "effect_style": "none"
+      }
+    },
+    "cursor_effects": {
+      "enabled": false,
+      "type": "none",
+      "description": "none",
+      "params": {
+        "shape": "none",
+        "size": "none",
+        "blend_mode": "none",
+        "trail": "none",
+        "interaction_zone": "none"
+      }
+    },
+    "image_effects": {
+      "type": "none",
+      "description": "none",
+      "technology": "none",
+      "params": {
+        "filter_pipeline": "none",
+        "hover_transform": "none",
+        "reveal_animation": "none",
+        "distortion_type": "none"
+      }
+    },
+    "glassmorphism_neumorphism": {
+      "enabled": false,
+      "style": "none",
+      "params": {
+        "blur_radius": "none",
+        "transparency": "none",
+        "border_treatment": "none",
+        "shadow_type": "none",
+        "light_source_angle": "none"
+      }
+    },
+    "canvas_drawings": {
+      "enabled": false,
+      "type": "none",
+      "description": "none",
+      "technology": "none",
+      "params": {
+        "draw_method": "none",
+        "animation_loop": "none",
+        "color_scheme": "none",
+        "responsiveness": "none",
+        "interaction": "none"
+      }
+    },
+    "svg_animations": {
+      "enabled": false,
+      "type": "none",
+      "description": "none",
+      "params": {
+        "animation_method": "none",
+        "path_morphing": "none",
+        "stroke_animation": "none",
+        "filter_effects": "none"
+      }
+    },
+    "composite_notes": "Static covers on light product wells, SVG price lines, no animated backgrounds."
+  }
+}

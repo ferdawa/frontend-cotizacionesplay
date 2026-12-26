@@ -225,7 +225,10 @@ test("muestra y actualiza el historial de precios al seleccionar un juego", asyn
   ).toBeInTheDocument();
   expect(screen.getByText("Mínimo histórico")).toBeInTheDocument();
   expect(screen.getByText("Máximo histórico")).toBeInTheDocument();
-  expect(screen.getByRole("button", { name: "paris" })).toBeInTheDocument();
+  const paris = screen.getByRole("button", { name: "paris" });
+  fireEvent.click(paris);
+  expect(paris).toHaveAttribute("aria-pressed","true");
+  expect(screen.getByLabelText("Fecha del historial")).toHaveAttribute("max","0");
 });
 
 test("permite buscar por alias, filtrar por presupuesto y guardar favoritos", async () => {
@@ -319,8 +322,14 @@ test("ordena bajadas de nuevos, distingue récords y precios por tienda", async 
   expect(screen.getByRole("article")).toHaveTextContent("Segundo");
   fireEvent.click(screen.getByRole("button", { name: /Próximos lanzamientos/ }));
   expect(screen.getByRole("article")).toHaveTextContent("2099");
-  fireEvent.change(screen.getByLabelText("Tienda"), { target: { value: "Sniper" } });
+  fireEvent.click(screen.getByRole("button", { name: "Tiendas" }));
+  fireEvent.click(screen.getByLabelText("Sniper"));
   expect(screen.getByRole("article")).toHaveTextContent("60.000");
+  fireEvent.click(screen.getByLabelText("Paris"));
+  expect(screen.getByRole("article")).toHaveTextContent("45.000");
+  fireEvent.click(screen.getByLabelText("Modo claro"));
+  expect(document.documentElement.dataset.theme).toBe("light");
+  fireEvent.click(screen.getByLabelText("Modo oscuro"));
 });
 
 test("compara formatos nuevos, muestra dólares y separa alertas digitales", async () => {
