@@ -1,3 +1,4 @@
+import { gamePath } from "./seo";
 import { NoticeControls } from "./Notifications";
 import { Comparison, launch, sections } from "./Market";
 import { rating, isNew } from "./PriceWatch";
@@ -19,6 +20,7 @@ function searchable(text) {
     .toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
+export { gamePath };
 export function summarizeGame(game, offers) {
   const best = offers[0];
   const condition = isNew(best) ? null : best?.conditionLabel ||
@@ -38,12 +40,6 @@ export function summarizeGame(game, offers) {
     minimum: price <= trend?.minimum,
     previous: trend?.previous,
   };
-}
-
-export function gamePath(game) {
-  const slug = (game.name + "-" + game.platform).normalize("NFD")
-    .replace(/[\u0300-\u036f']/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-");
-  return "/juego/" + slug;
 }
 
 export function useFavorites() {

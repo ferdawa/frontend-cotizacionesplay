@@ -143,3 +143,9 @@ En Administración → Enlaces, utiliza la dirección de PlayStation Store Chile
 ## Catálogo y diseño
 
 La cuadrícula usa cuatro columnas en escritorio y dos hasta 720 px. Los filtros pasan a un diálogo hasta 900 px. El navegador recuerda tema, vista, favoritos y sugerencias recientes. La especificación visual está en [Design DNA](docs/design-dna.json). La herramienta se usa localmente y no se requiere para compilar ni desplegar.
+
+## SEO y enlaces compartidos
+
+El comando de producción genera las fichas HTML, los metadatos de Open Graph y el sitemap antes de preparar la caché offline. Mantén `catalog-seo.json` sincronizado con los nombres, plataformas y portadas del catálogo al publicar juegos nuevos. Los cambios administrativos aparecen en la aplicación al consultar la API, pero los enlaces para redes sociales requieren una nueva compilación. Los precios se consultan en vivo y no se incrustan en las fichas estáticas. La URL pública se define en `src/seo.js` y `public/robots.txt`.
+
+Para probar la caché, abre una ficha en línea, recarga cuando el servicio offline esté activo y vuelve a recargar sin conexión. El catálogo guardado debe mostrar el último estado disponible. El historial requiere conexión.

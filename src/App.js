@@ -1,3 +1,4 @@
+import { updateHead } from "./seo";
 import React, { useState, useEffect, useCallback } from "react";
 import { AlertCircle } from "lucide-react";
 import axios from "axios";
@@ -230,10 +231,8 @@ function App() {
   }, [fetchGames]);
 
   useEffect(() => {
-    document.title = selectedGame
-      ? selectedGame.name + " · " + selectedGame.platform + " | Cotizaciones Play"
-      : "Cotizaciones Play";
-  }, [selectedGame]);
+    updateHead(selectedGame,route);
+  }, [selectedGame,route]);
 
   // Cargar historial al cambiar de juego o rango de días
   useEffect(() => {

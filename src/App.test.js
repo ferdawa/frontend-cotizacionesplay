@@ -355,3 +355,11 @@ test("compara formatos nuevos, muestra dólares y separa alertas digitales", asy
   fireEvent.change(screen.getByLabelText("Formato de alerta"), { target: { value: "physical" } });
   expect(screen.getByText("Crear alerta")).toBeInTheDocument();
 });
+test("las fichas comparten su enlace canónico y las vistas privadas no se indexan", () => {
+  const {metadata} = require("./seo");
+  const page = metadata({name:"God of War Ragnarök",platform:"PS5",image:"/portada.png"},"/juego/3");
+  expect(page.tags["og:url"]).toMatch(/\/juego\/god-of-war-ragnarok-ps5$/);
+  expect(page.tags["og:image"]).toMatch(/^https:.*\/portada.png$/);
+  expect(metadata(null,"/admin").tags.robots).toContain("noindex");
+  expect(metadata(null,"/favoritos").tags.robots).toContain("noindex");
+});

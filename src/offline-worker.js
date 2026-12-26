@@ -42,7 +42,11 @@ self.addEventListener("fetch", event => {
     event.respondWith(readCatalog(request));
   } else if (url.origin === self.location.origin) {
     if (request.mode === "navigate" && (url.pathname === "/" || url.pathname === "/favoritos" || url.pathname.startsWith("/juego/"))) {
-      event.respondWith(caches.match("/index.html").then(hit => hit || fetch(request)));
+      event.respondWith(fetch(request).catch(async () => {
+        const cache = await caches.open(cacheName);
+        const shell = await cache.match("/");
+        return shell ? new Response(shell.body, {headers:{"Content-Type":"text/html; charset=utf-8"}}) : Response.error();
+      }));
     } else if (assets.includes(url.pathname)) {
       event.respondWith(caches.match(request).then(hit => hit || fetch(request)));
     }
