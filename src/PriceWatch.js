@@ -53,33 +53,34 @@ export function useTargets() {
   return { targets, save, error };
 }
 
-export function PriceWatch({ game, watch, offer, formatPrice }) {
-  const target = watch.targets[game.id];
+export function PriceWatch({ game, watch, offer, formatPrice, digital = false }) {
+  const keyId = digital ? "digital-" + game.id : game.id;
+  const target = watch.targets[keyId];
   const [amount, setAmount] = useState("");
-  const trend = game.priceTrend;
+  const trend = digital ? null : game.priceTrend;
   const label = rating(offer?.price, trend);
   return (
     <section className="watch">
       <div>
-        <h2>Precio nuevo {offer && "· " + formatPrice(offer.price)}</h2>
+        <h2>{digital ? "Precio digital" : "Precio nuevo físico"} {offer && (offer.fx ? "≈ " : "· ") + formatPrice(offer.price)}</h2>
         <Comparison price={offer?.price} trend={trend} formatPrice={formatPrice}/>
         {label ? <>
           <strong className={label[1]}>{label[0]}</strong>
           <p>Calculado con los mínimos diarios de {trend.days} días con datos previos.</p>
-        </> : <p>{offer ? "Historial insuficiente para evaluar el precio." : "Sin ofertas nuevas disponibles."}</p>}
+        </> : <p>{digital ? "La alerta digital usa el equivalente en CLP y puede variar con el dólar." : offer ? "Historial insuficiente para evaluar el precio." : "Sin ofertas nuevas disponibles."}</p>}
       </div>
       <div>
         <h2><Bell size={17} /> Alerta de precio {target && "· " + formatPrice(target)}</h2>
         <form onSubmit={event => {
           event.preventDefault();
-          watch.save(game.id, Number(amount));
+          watch.save(keyId, Number(amount));
           setAmount("");
         }}>
           <input aria-label="Precio objetivo en pesos" placeholder="Objetivo en CLP" required
             inputMode="numeric" pattern="[1-9][0-9]*" maxLength={9} value={amount}
             onChange={event => setAmount(event.target.value.replace(/\D/g, ""))} />
           <button>{target ? "Cambiar" : "Crear alerta"}</button>
-          {target && <button type="button" onClick={() => watch.save(game.id, null)}>Eliminar</button>}
+          {target && <button type="button" onClick={() => watch.save(keyId, null)}>Eliminar</button>}
         </form>
         <p>Aviso en este navegador al abrir la página y cada 5 minutos mientras esté visible. Solo juegos nuevos.</p>
         <NoticeControls settings={watch.notifications}/>

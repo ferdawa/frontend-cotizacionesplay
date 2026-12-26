@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { ExternalLink, Link2 } from "lucide-react";
 
 const names = {
+  psstore: "PlayStation Store", abc: "ABC", lider: "Lider", spdigital: "SP Digital", pcfactory: "PC Factory",
   weplay: "WePlay", mercadolibre: "Mercado Libre", mathogames: "Mathogames",
   yoshigame: "YoshiGame", fixgames: "Fix Games", falabella: "Falabella", paris: "Paris",
   sniper: "Sniper", "8bits": "8Bits", bestmart: "Bestmart", todojuegos: "TodoJuegos",
@@ -45,7 +46,7 @@ function Editor({ api, game, store, token, row, reload, refresh }) {
       const result = await request(api, path + (method === "POST" ? "/test" : ""), token, method,
         method === "DELETE" ? undefined : url.trim());
       if (method === "POST") {
-        setMessage(result.item ? result.item.name + " · " + money(result.item.price) : result.status);
+        setMessage(result.item ? result.item.name + " · " + (result.item.originalUSD ? "US$" + result.item.originalUSD + (result.item.price ? " ≈ " + money(result.item.price) : "") : money(result.item.price)) : result.status);
       } else {
         setMessage(method === "DELETE" ? "Enlace eliminado." : "Guardado para la próxima actualización.");
       }
@@ -58,7 +59,7 @@ function Editor({ api, game, store, token, row, reload, refresh }) {
     <div className="flex justify-between items-center">
       <h2 className="font-bold text-lg">{names[store]}</h2>
       {row ? <a href={row.url} target="_blank" rel="noreferrer" className="text-sky-300">Abrir ficha ↗</a>
-        : <span className="text-sm text-zinc-400">Automático</span>}
+        : <span className="text-sm text-zinc-400">{["spdigital", "pcfactory"].includes(store) ? "Solo enlace manual" : store === "psstore" ? "Ficha oficial" : "Automático"}</span>}
     </div>
     <label className="block mt-4 text-sm text-zinc-300">Enlace del producto en {names[store]}
       <input className={field} type="url" value={url} placeholder="https://…" onChange={e => { setUrl(e.target.value); setMessage(""); }} />
@@ -72,7 +73,8 @@ function Editor({ api, game, store, token, row, reload, refresh }) {
         if (window.confirm("¿Eliminar el enlace y volver a la búsqueda automática?")) run("DELETE");
       }}>Eliminar</button>}
     </div>
-    <button className="mt-4 text-sm font-semibold text-sky-300" onClick={() => run("UPDATE")}>Actualizar solo {names[store]}</button>
+    <button disabled={!row && ["spdigital", "pcfactory"].includes(store)}
+      className="mt-4 text-sm font-semibold text-sky-300 disabled:opacity-50" onClick={() => run("UPDATE")}>Actualizar solo {names[store]}</button>
     <p role="status" className="mt-3 text-sm text-sky-200">{busy ? "Procesando…" : message}</p>
     {row && <div className="text-sm text-zinc-400">
       <p>{row.status || "Pendiente de verificación"} {row.checked && "· " + date(row.checked)}</p>

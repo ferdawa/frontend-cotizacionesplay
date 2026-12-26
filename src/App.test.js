@@ -322,3 +322,27 @@ test("ordena bajadas de nuevos, distingue récords y precios por tienda", async 
   fireEvent.change(screen.getByLabelText("Tienda"), { target: { value: "Sniper" } });
   expect(screen.getByRole("article")).toHaveTextContent("60.000");
 });
+
+test("compara formatos nuevos, muestra dólares y separa alertas digitales", async () => {
+  localStorage.clear();
+  window.history.replaceState(null, "", "/juego/15");
+  const game = { id: 15, name: "Minecraft", platform: "PS5", prices: [
+    { store: "Paris", price: 10000, condition: "used" },
+    { store: "Sniper", price: 40000, condition: "new" },
+    { store: "psstore", results: [{ name: "Minecraft", format: "digital", price: 20000,
+      originalUSD: 20, fx: { rate: 1000, date: "2026-12-24" }, url: "https://store.playstation.com/" }] },
+  ] };
+  axios.get.mockImplementation(async url => ({
+    data: { data: url.endsWith("/api/games") ? [game] : { history: [] } },
+  }));
+  render(<App/>);
+  await screen.findByText(/Digital cuesta aproximadamente.*20.000 menos/);
+  fireEvent.change(screen.getByLabelText("Formato"), { target: { value: "Digital" } });
+  expect(screen.getByRole("table", { name: "Comparación de precios" })).not.toHaveTextContent("Sniper");
+  fireEvent.change(screen.getByLabelText("Formato de alerta"), { target: { value: "digital" } });
+  fireEvent.change(screen.getByLabelText("Precio objetivo en pesos"), { target: { value: "25000" } });
+  fireEvent.click(screen.getByText("Crear alerta"));
+  expect(screen.getByText(/Objetivo alcanzado/)).toHaveTextContent("Digital");
+  fireEvent.change(screen.getByLabelText("Formato de alerta"), { target: { value: "physical" } });
+  expect(screen.getByText("Crear alerta")).toBeInTheDocument();
+});

@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, within } from "@testing-library/react";
 import Admin from "./ProductLinks";
 
 test("admin prueba una ficha, guarda y cierra la sesión", async () => {
@@ -19,10 +19,12 @@ test("admin prueba una ficha, guarda y cierra la sesión", async () => {
     render(<Admin api="" games={[{ id: 1, name: "Minecraft", platform: "PS5" }]} />);
     fireEvent.change(screen.getByLabelText("Clave de administración"), { target: { value: "secreto" } });
     fireEvent.click(screen.getByText("Entrar"));
-    fireEvent.change(await screen.findByLabelText(/producto en WePlay/), { target: { value: url } });
-    fireEvent.click(screen.getAllByText("Probar ficha")[0]);
+    const input = await screen.findByLabelText(/producto en WePlay/);
+    const weplay = within(input.closest("fieldset"));
+    fireEvent.change(input, { target: { value: url } });
+    fireEvent.click(weplay.getByText("Probar ficha"));
     await screen.findByText("HTTP 403");
-    fireEvent.click(screen.getAllByText("Guardar")[0]);
+    fireEvent.click(weplay.getByText("Guardar"));
     expect((await screen.findByText(/Abrir ficha/)).getAttribute("href")).toBe(url);
     fireEvent.click(screen.getByText("Cerrar sesión"));
     expect(screen.getByLabelText("Clave de administración").value).toBe("");

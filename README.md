@@ -119,7 +119,7 @@ Con npm ci y npm run build se ejecutan las pruebas antes de compilar y se genera
 
 Entra en `/admin` o usa **Administrar enlaces** al pie del catálogo. Usa la clave ADMIN_TOKEN del backend exclusivamente en el formulario. Nunca la incluyas en REACT_APP_API_URL ni en las variables de compilación. El panel conserva la clave en memoria hasta salir o recargar.
 
-Selecciona el juego y su plataforma. Pega una ficha pública de cualquiera de las 11 tiendas, prueba la lectura y guarda el enlace. Para Ghost of Yotei en PS5 puedes cargar dos enlaces históricos de ejemplo. Si hay un bloqueo, el enlace todavía permite visitar la tienda desde la página del juego. La actualización de precios del catálogo sigue su programación habitual.
+Selecciona el juego y su plataforma. Pega una ficha pública de cualquiera de las 16 tiendas, prueba la lectura y guarda el enlace. Para Ghost of Yotei en PS5 puedes cargar dos enlaces históricos de ejemplo. Si hay un bloqueo, el enlace todavía permite visitar la tienda desde la página del juego. La actualización de precios del catálogo sigue su programación habitual.
 
 En **Catálogo**, edita el título, los alias, la plataforma, la edición y la URL de la portada. Crea una ficha independiente para cada variante para evitar mezclar historiales. Eliminar retira el juego del listado y conserva su historial.
 
@@ -131,3 +131,11 @@ En **Enlaces**, usa **Actualizar solo** para consultar y publicar los precios de
 - El promedio de 30 días usa el mínimo de cada día con datos previos. Al filtrar una tienda se muestran sus precios, comparados con el historial del mercado.
 - **Próximos lanzamientos** ordena fechas en horario de Chile y muestra preventas sin fecha al final. En /admin se puede editar la fecha y marcar una preventa.
 - **/favoritos** y **Mis alertas** permiten activar avisos del navegador. Se guardan por dispositivo. Al abrir la página y cada cinco minutos mientras está visible se comprueban los objetivos y bajadas de favoritos. No se envían avisos con la página cerrada ni se necesita un proveedor de notificaciones.
+
+## Físico y digital
+
+Filtra por formato en el catálogo o compara ambas opciones en la ficha. La diferencia considera las mejores copias nuevas de cada formato. La tabla también permite revisar usados y reacondicionados. Se presume formato físico si la tienda minorista no indica que sea digital.
+
+Los importes con ≈ son estimaciones en pesos chilenos. La ficha muestra el precio original en USD, la tasa y la fecha. Cada formato tiene su propio objetivo de precio e historial. Los objetivos anteriores y los registros históricos sin formato se consideran físicos.
+
+En Administración → Enlaces, utiliza la dirección de PlayStation Store Chile con la ruta /es-cl/product/ para añadir o cambiar la edición digital. PC Factory y SP Digital solo se consultan si hay una ficha guardada.

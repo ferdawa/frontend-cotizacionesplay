@@ -107,7 +107,8 @@ export function normalizePriceOffers(prices) {
   return offers.sort((a, b) => a.price - b.price);
 }
 
-const bestNew = game => normalizePriceOffers(game.prices).find(isNew);
+const bestNew = (game, digital = false) => normalizePriceOffers(game.prices)
+  .find(o => isNew(o) && (o.format === "digital") === digital);
 
 function currentRoute() {
   const { hash, pathname } = window.location;
@@ -178,6 +179,7 @@ function App() {
   const [historyData, setHistoryData] = useState(null);
   const [historyLoading, setHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState(null);
+  const [historyFormat, setHistoryFormat] = useState("physical");
   const [historyDays, setHistoryDays] = useState(30);
 
   const fetchGames = useCallback(async () => {
@@ -211,6 +213,7 @@ function App() {
   const fetchGameHistory = useCallback(async (gameId, days) => {
     if (!gameId) return null;
     const params = { limit: 500, order: "asc" };
+    if (historyFormat === "digital") params.format = "digital";
     if (days) params.days = days;
 
     const response = await axios.get(`${API_URL}/api/games/${gameId}/history`, {
@@ -221,7 +224,7 @@ function App() {
       return payload;
     }
     return { history: [], summary: null };
-  }, []);
+  }, [historyFormat]);
 
   // Cargar juegos al inicio
   useEffect(() => {
@@ -421,16 +424,17 @@ function App() {
         {saved.storageError && <p role="alert">Los favoritos solo se conservarán durante esta sesión.</p>}
 
         {offline && <p role="status" className="mb-4">Últimos precios guardados. No se pudo verificar el catálogo en línea.</p>}
-        {!offline && watching && games.map(game => {
-          const target = watch.targets[game.id];
+        {!offline && watching && games.flatMap(game => [false, true].map(digital => {
+          const key = digital ? "digital-" + game.id : game.id;
+          const target = watch.targets[key];
           if (!target) return null;
-          const offer = normalizePriceOffers(game.prices).find(isNew);
+          const offer = bestNew(game, digital);
           if (!offer || offer.price > target) return null;
-          return <a key={game.id} className="block mb-3 bg-emerald-950 text-emerald-200 rounded-lg p-3"
+          return <a key={key} className="block mb-3 bg-emerald-950 text-emerald-200 rounded-lg p-3"
             href={gamePath(game)} onClick={navigate}>
-            Objetivo alcanzado · {game.name} {game.platform} a {formatPrice(offer.price)} en {offer.store}
+            Objetivo alcanzado · {game.name} {game.platform} · {digital ? "Digital" : "Físico"} a {offer.fx && "≈ "}{formatPrice(offer.price)} en {offer.store === "psstore" ? "PlayStation Store" : offer.store}
           </a>;
-        })}
+        }))}
         <Catalog watch={watch} visible={route === "/" || route === "/favoritos"} onlyFavorites={route === "/favoritos"} games={games} saved={saved} navigate={navigate}
             normalize={normalizePriceOffers} formatPrice={formatPrice}
             GameCover={GameCover} PlatformBadge={PlatformBadge} />
@@ -444,7 +448,12 @@ function App() {
                   GameCover={GameCover} updatePrices={updatePrices} updating={updating}
                   cooldown={getRemainingCooldown(selectedGame.id)} />
                 <Links key={"links-" + selectedGame.id} api={API_URL} game={selectedGame} revision={updating} />
-                <PriceHistorySection key={"history-" + selectedGame.id} game={selectedGame}
+                <label className="block mt-8">Formato del historial
+                  <select className="ml-3 p-2 rounded-lg bg-zinc-800" value={historyFormat} onChange={e => setHistoryFormat(e.target.value)}>
+                    <option value="physical">Físico</option><option value="digital">Digital · CLP estimado</option>
+                  </select>
+                </label>
+                <PriceHistorySection key={"history-" + historyFormat + selectedGame.id} game={selectedGame}
                   historyData={historyData} loading={historyLoading} error={historyError}
                   days={historyDays} onDaysChange={setHistoryDays} formatPrice={formatPrice} />
               </>

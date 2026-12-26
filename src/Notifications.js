@@ -8,9 +8,10 @@ export function nextAlerts(items, previous) {
   const alerts = [], seen = {};
   for (const { game, offer, target, favorite } of items) {
     if (!target && !favorite) continue;
-    const last = previous[game.id];
+    const id = game.alertKey || game.id;
+    const last = previous[id];
     if (!offer) {
-      if (last) seen[game.id] = last;
+      if (last) seen[id] = last;
       continue;
     }
     const price = offer.price;
@@ -19,7 +20,7 @@ export function nextAlerts(items, previous) {
     if ((reached && (!last?.reached || drop)) || (favorite && drop)) {
       alerts.push({ game, offer, reached });
     }
-    seen[game.id] = { price, reached };
+    seen[id] = { price, reached };
   }
   return { alerts, seen };
 }
@@ -27,8 +28,8 @@ export function nextAlerts(items, previous) {
 async function notify({ game, offer, reached }) {
   const title = (reached ? "Objetivo alcanzado" : "Bajó de precio") + " · " + game.name;
   const options = {
-    body: game.platform + " · $" + offer.price.toLocaleString("es-CL") + " en " + offer.store,
-    tag: "game-" + game.id, icon: "/play-192.png", data: { id: game.id }
+    body: game.platform + (offer.format === "digital" ? " Digital" : " Físico") + (offer.fx ? " ≈ $" : " · $") + offer.price.toLocaleString("es-CL") + " en " + (offer.store === "psstore" ? "PlayStation Store" : offer.store),
+    tag: "game-" + (game.alertKey || game.id), icon: "/play-192.png", data: { id: game.id }
   };
   const registration = await navigator.serviceWorker?.getRegistration?.();
   if (registration?.active && registration.showNotification) await registration.showNotification(title, options);
@@ -61,8 +62,10 @@ export function useNotifications(games, favorites, targets, getOffer, offline) {
     if (!enabled || offline || !games.length || document.hidden) return;
     try {
       if (localStorage.getItem(pref) !== "on") return;
-      const items = games.map(game => ({
-        game, offer: getOffer(game), target: targets[game.id], favorite: favorites.includes(game.id),
+      const items = games.flatMap(game => [false, true].map(digital => {
+        const alertKey = digital ? "digital-" + game.id : game.id;
+        return { game: { ...game, alertKey }, offer: getOffer(game, digital),
+          target: targets[alertKey], favorite: favorites.includes(game.id) };
       }));
       const { alerts, seen } = nextAlerts(items, JSON.parse(localStorage.getItem(cache) || "{}") || {});
       localStorage.setItem(cache, JSON.stringify(seen));
