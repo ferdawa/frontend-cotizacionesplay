@@ -18,7 +18,7 @@
     "start": "react-scripts start",
     "prebuild": "react-scripts test --watchAll=false --runInBand",
     "build": "react-scripts build",
-    "postbuild": "node build-seo.cjs && node build-worker.cjs",
+    "postbuild": "node --test worker.test.mjs && node build-covers.cjs && node build-seo.cjs && node build-worker.cjs",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
   },
@@ -43,6 +43,7 @@
   "devDependencies": {
     "autoprefixer": "^10.4.22",
     "postcss": "^8.5.6",
+    "sharp": "^0.35.6",
     "tailwindcss": "^3.4.17"
   },
   "description": "This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).",

@@ -363,3 +363,15 @@ test("las fichas comparten su enlace canónico y las vistas privadas no se index
   expect(metadata(null,"/admin").tags.robots).toContain("noindex");
   expect(metadata(null,"/favoritos").tags.robots).toContain("noindex");
 });
+test("los datos de producto reflejan precios CLP y se eliminan al dejar la ficha",()=>{
+  const {updateHead}=require("./seo");
+  const game={name:"Prueba",platform:"PS5",prices:[{results:[
+    {price:40000,url:"https://example.org/a"},{price:35000,url:"https://example.org/b"},
+    {price:9000,fx:{rate:900},url:"https://example.org/c"}
+  ]}]};
+  updateHead(game,"/juego/prueba-ps5");
+  expect(JSON.parse(document.getElementById("game-schema").textContent).offers)
+    .toMatchObject({offerCount:2,lowPrice:35000,highPrice:40000,priceCurrency:"CLP"});
+  updateHead(null,"/");
+  expect(document.getElementById("game-schema")).toBeNull();
+});

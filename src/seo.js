@@ -21,7 +21,31 @@ function metadata(game, route) {
     "og:type":"website","og:locale":"es_CL","twitter:card":"summary_large_image"}};
 }
 
-function updateHead(game,route) {
+function product(game) {
+  const {url,description,tags} = metadata(game);
+  const prices = (game.prices || []).flatMap(row=>row.results || [row])
+    .filter(o=>Number.isSafeInteger(o.price) && o.price>0 && !o.fx && !o.originalUSD &&
+      (!o.currency || o.currency==="CLP") && /^https?:\/\//i.test(o.url || ""))
+    .map(o=>o.price);
+  const result = {
+    "@context":"https://schema.org", "@type":"Product",
+    name:game.name+" ("+game.platform+")",url,description,image:tags["og:image"]
+  };
+  if (prices.length) result.offers = {"@type":"AggregateOffer",priceCurrency:"CLP",
+      lowPrice:Math.min(...prices),highPrice:Math.max(...prices),offerCount:prices.length,url};
+  return result;
+}
+
+function updateHead(game,route,offline=false) {
+  const previous = document.getElementById("game-schema");
+  if (previous) previous.remove();
+  if (game && !offline) {
+    const schema = document.createElement("script");
+    schema.id = "game-schema";
+    schema.type = "application/ld+json";
+    schema.textContent = JSON.stringify(product(game));
+    document.head.appendChild(schema);
+  }
   const {title,url,tags} = metadata(game,route);
   document.title = title;
   const canonical = document.querySelector('link[rel="canonical"]') || document.createElement("link");
@@ -36,4 +60,4 @@ function updateHead(game,route) {
     document.head.appendChild(tag);
   }
 }
-module.exports = {gamePath,metadata,updateHead};
+module.exports = {origin,product,gamePath,metadata,updateHead};

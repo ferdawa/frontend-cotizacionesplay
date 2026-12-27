@@ -49,16 +49,22 @@ function PlatformBadge({ platform, className = "" }) {
 }
 
 function GameCover({ game, className = "" }) {
+  const [original,setOriginal] = useState(false);
+  const responsive = !original && process.env.NODE_ENV==="production" && game.image?.startsWith("/static/imagenes/");
+  const source = responsive ? encodeURI(game.image) : game.image;
+  const detail = className.includes("aspect-");
   const [imageUnavailable, setImageUnavailable] = useState(false);
 
   return (
     <div className={`overflow-hidden rounded ${className}`}>
       {game.image && !imageUnavailable ? (
         <img
-          loading="lazy" src={game.image}
+          loading={detail?"eager":"lazy"} decoding="async" src={source}
+          srcSet={responsive ? source+".256.webp 256w, "+source+".512.webp 512w" : undefined}
+          sizes={responsive ? (detail?"300px":"(max-width:720px) 46vw, 230px") : undefined}
           alt={game.name}
           className="w-full h-full object-cover"
-          onError={() => setImageUnavailable(true)}
+          onError={() => responsive ? setOriginal(true) : setImageUnavailable(true)}
         />
       ) : (
         <div
@@ -231,8 +237,8 @@ function App() {
   }, [fetchGames]);
 
   useEffect(() => {
-    updateHead(selectedGame,route);
-  }, [selectedGame,route]);
+    updateHead(selectedGame,route,offline);
+  }, [selectedGame,route,offline]);
 
   // Cargar historial al cambiar de juego o rango de días
   useEffect(() => {

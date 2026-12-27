@@ -149,3 +149,11 @@ La cuadrícula usa cuatro columnas en escritorio y dos hasta 720 px. Los filtros
 El comando de producción genera las fichas HTML, los metadatos de Open Graph y el sitemap antes de preparar la caché offline. Mantén `catalog-seo.json` sincronizado con los nombres, plataformas y portadas del catálogo al publicar juegos nuevos. Los cambios administrativos aparecen en la aplicación al consultar la API, pero los enlaces para redes sociales requieren una nueva compilación. Los precios se consultan en vivo y no se incrustan en las fichas estáticas. La URL pública se define en `src/seo.js` y `public/robots.txt`.
 
 Para probar la caché, abre una ficha en línea, recarga cuando el servicio offline esté activo y vuelve a recargar sin conexión. El catálogo guardado debe mostrar el último estado disponible. El historial requiere conexión.
+
+### Actualización automática y medición
+
+Cloudflare ejecuta `worker.mjs` únicamente para `/sitemap.xml`. Consulta el catálogo de Render sin lanzar scrapers y guarda la respuesta 15 minutos por ubicación. Ante errores o demoras de más de ocho segundos entrega el XML estático. Las fichas nuevas usan la aplicación hasta la próxima actualización del HTML estático para redes sociales.
+
+El navegador genera JSON-LD de producto con precios CLP enlazados, excluyendo conversiones aproximadas. Al navegar fuera de la ficha o utilizar el catálogo sin conexión se elimina el marcado. Sharp genera portadas WebP de 256 y 512 píxeles durante la compilación.
+
+En Search Console usa la propiedad de prefijo de URL con la dirección pública y envía `sitemap.xml` después de verificar la etiqueta HTML. La variable de compilación `GOOGLE_SITE_VERIFICATION` permite reemplazar el identificador público. Para activar la medición manual define `CF_WEB_ANALYTICS_TOKEN` con el identificador público de 32 caracteres del fragmento de Web Analytics y vuelve a compilar. Evita activar simultáneamente la inyección automática.
