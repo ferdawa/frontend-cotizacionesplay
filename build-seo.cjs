@@ -16,12 +16,12 @@ function writePage(route, game) {
     head.push('<meta '+attr+'="'+key+'" content="'+escape(value)+'">');
   }
   const verification = process.env.GOOGLE_SITE_VERIFICATION || "s1aBjMXZiMdF6TH8hpeouxqjujB_9oKO4U6dKQBQ1yc";
-  const beacon = process.env.CF_WEB_ANALYTICS_TOKEN;
+  const beacon = process.env.CF_WEB_ANALYTICS_TOKEN ?? "749f0bd42ecd4ee5b6260a972920ec2e";
   if (verification && !/^[a-zA-Z0-9_-]+$/.test(verification)) throw Error("Verificación de Google inválida");
   if (beacon && !/^[a-f0-9]{32}$/i.test(beacon)) throw Error("Token público de Web Analytics inválido");
   if (verification && route==="/") head.push('<meta name="google-site-verification" content="'+verification+'">');
   if (beacon && tags.robots.startsWith("index,")) {
-    head.push(`<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${beacon}"}'></script>`);
+    head.push(`<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"${beacon}"}'></script>`);
   }
   const file = route === "/" ? "build/index.html" : "build"+route+".html";
   fs.writeFileSync(file, template.replace("</head>",()=>head.join("")+"</head>"));
