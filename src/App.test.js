@@ -375,3 +375,21 @@ test("los datos de producto reflejan precios CLP y se eliminan al dejar la ficha
   updateHead(null,"/");
   expect(document.getElementById("game-schema")).toBeNull();
 });
+
+test("ordena las ofertas del día por ahorro y permite comparar juegos entre filtros",async()=>{
+  localStorage.clear();
+  window.history.replaceState(null,"","/");
+  const games=[47000,39000,55000].map((price,i)=>({id:30+i,name:"Prueba "+i,platform:"PS5",
+    prices:[{price,store:"Sniper",verifiedAt:Date.now()}],priceTrend:{average:50000,days:6}}));
+  axios.get.mockResolvedValue({data:{data:games}});
+  render(<App/>);
+  fireEvent.click(await screen.findByRole("button",{name:"Ofertas del día"}));
+  expect(screen.getAllByRole("article")).toHaveLength(2);
+  expect(screen.getAllByRole("article")[0]).toHaveTextContent("Prueba 1");
+  fireEvent.click(screen.getByLabelText("Comparar Prueba 1 PS5"));
+  fireEvent.click(screen.getByRole("button",{name:"Videojuegos"}));
+  fireEvent.click(screen.getByLabelText("Comparar Prueba 2 PS5"));
+  expect(screen.getByRole("button",{name:"Comparar"})).toBeEnabled();
+  fireEvent.click(screen.getByRole("button",{name:"Limpiar"}));
+  expect(screen.queryByRole("button",{name:"Comparar"})).toBeNull();
+});

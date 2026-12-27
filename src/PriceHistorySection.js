@@ -1,3 +1,4 @@
+import { HistoryTable } from "./Intelligence";
 import React, { useState } from "react";
 
 
@@ -96,10 +97,11 @@ export default function PriceHistorySection({historyData, loading, error, days, 
   const [selected,select] = useState([]);
   const [newOnly,setNew] = useState(false);
   const [cursor,inspect] = useState(null);
+  const [format, setFormat] = useState("");
   const rows = (historyData?.history || []).map(r=>({
     day:r.day || toDayKey(r.recordedAt), store:r.store, format:r.format==="digital"?"Digital":"Físico",
     price:newOnly?r.bestNewPrice:r.bestPrice
-  })).filter(r=>r.day && r.price>0);
+  })).filter(r=>r.day && r.price>0 && (!format || r.format===format));
   const stores = [...new Set(rows.map(r=>r.store))];
   const active = selected.filter(s=>stores.includes(s));
   const series = new Map();
@@ -122,7 +124,10 @@ export default function PriceHistorySection({historyData, loading, error, days, 
   return <section className="cp-history">
     <div className="detail-actions"><h2 className="text-xl font-bold mr-auto">Historial de precios</h2>
       {RANGE_OPTIONS.map(o=><button key={o.label} aria-pressed={days===o.value} onClick={()=>{inspect(null);onDaysChange(o.value);}}>{o.label}</button>)}
-      <label><input type="checkbox" checked={newOnly} onChange={e=>setNew(e.target.checked)}/> Solo nuevos</label>
+      <select aria-label="Formato del historial" value={format} onChange={e=>{setFormat(e.target.value);inspect(null);select([]);}}>
+        <option value="">Ambos formatos</option><option>Físico</option><option>Digital</option>
+      </select>
+      <label><input type="checkbox" checked={newOnly} onChange={e=>{setNew(e.target.checked);inspect(null);}}/> Solo nuevos</label>
     </div>
     {loading?"Cargando historial…":error || (!date?"Sin registros para esta selección.":<>
       <div className="cp-stats"><div>Mínimo histórico<strong>{formatPrice(min)}</strong></div>
@@ -145,6 +150,9 @@ export default function PriceHistorySection({historyData, loading, error, days, 
       <div className="detail-actions"><b>{formatDayLabel(date,{dateStyle:"medium"})}</b>{[...series].map(([name,m],i)=><span key={name} style={{borderBottom:"3px solid "+colors[i%colors.length]}}>{name} {m.has(date)?formatPrice(m.get(date)):"—"}</span>)}</div>
       <p>Selecciona tiendas para comparar sus curvas. Cada botón indica el mínimo del período.</p>
       <div className="detail-actions">{stores.map(s=><button key={s} aria-label={s} aria-pressed={active.includes(s)} onClick={()=>{inspect(null);select(active.includes(s)?active.filter(v=>v!==s):[...active,s]);}}>{s} · {formatPrice(lows.get(s))}</button>)}</div>
+      <h3 className="font-bold mt-5">Evolución por tienda</h3>
+      <p>Mínimos diarios del período seleccionado. El cambio compara la primera y la última observación de cada tienda y formato.</p>
+      <HistoryTable rows={active.length?rows.filter(r=>active.includes(r.store)):rows} formatPrice={formatPrice}/>
       <details><summary>Ver registros diarios</summary>
         <ol>{dates.slice().reverse().map((d,j)=>{
           const i=dates.length-1-j, diff=values[i]-values[i-1];

@@ -129,6 +129,13 @@ function App() {
   const saved = useFavorites();
   const [updating, setUpdating] = useState(false);
   const targets = useTargets();
+  const [now,setNow] = useState(Date.now);
+  useEffect(()=>{
+    const tick=()=>setNow(Date.now());
+    const timer=setInterval(tick,60000);
+    window.addEventListener("focus",tick);
+    return ()=>{clearInterval(timer);window.removeEventListener("focus",tick);};
+  },[]);
   const [offline, setOffline] = useState(false);
   const notifications = useNotifications(games, saved.favorites, targets.targets, bestNew, offline);
   const watch = { ...targets, notifications };
@@ -142,6 +149,7 @@ function App() {
       try {
         const response = await axios.get(API_URL + "/api/games", { signal: controller.signal });
         if (!controller.signal.aborted && Array.isArray(response.data.data)) {
+          setNow(Date.now());
           setGames(response.data.data);
           setOffline(!!response.headers?.["x-catalog-offline"]);
         }
@@ -195,6 +203,7 @@ function App() {
     try {
       const response = await axios.get(`${API_URL}/api/games`);
       const fetchedGames = response.data.data || [];
+      setNow(Date.now());
       setGames(fetchedGames);
       setOffline(!!response.headers?.["x-catalog-offline"]);
 
@@ -356,6 +365,7 @@ function App() {
           ));
           try {
             const catalog = await axios.get(API_URL + "/api/games");
+            setNow(Date.now());
             setGames(catalog.data.data);
             setOffline(!!catalog.headers?.["x-catalog-offline"]);
           } catch {
@@ -438,7 +448,7 @@ function App() {
             Objetivo alcanzado · {game.name} {game.platform} · {digital ? "Digital" : "Físico"} a {offer.fx && "≈ "}{formatPrice(offer.price)} en {offer.store === "psstore" ? "PlayStation Store" : offer.store}
           </a>;
         }))}
-        <Catalog watch={watch} visible={route === "/" || route === "/favoritos"} onlyFavorites={route === "/favoritos"} games={games} saved={saved} navigate={navigate}
+        <Catalog now={now} offline={offline} watch={watch} visible={route === "/" || route === "/favoritos"} onlyFavorites={route === "/favoritos"} games={games} saved={saved} navigate={navigate}
             normalize={normalizePriceOffers} formatPrice={formatPrice}
             GameCover={GameCover} PlatformBadge={PlatformBadge} />
         {route !== "/" && route !== "/favoritos" && (
@@ -446,7 +456,7 @@ function App() {
             <a href="/" onClick={navigate} className="inline-block mb-6 text-sky-300">← Volver al catálogo</a>
             {route === "/admin" ? <Admin api={API_URL} games={games} setGames={setGames} /> : selectedGame ? (
               <>
-                <GameDetail watch={watch} key={selectedGame.id} game={selectedGame} saved={saved}
+                <GameDetail now={now} offline={offline} watch={watch} key={selectedGame.id} game={selectedGame} saved={saved}
                   offers={normalizePriceOffers(selectedGame.prices)} formatPrice={formatPrice}
                   GameCover={GameCover} updatePrices={updatePrices} updating={updating}
                   cooldown={getRemainingCooldown(selectedGame.id)} />

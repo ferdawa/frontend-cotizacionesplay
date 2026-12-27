@@ -176,3 +176,51 @@ button:disabled {opacity:.45}
 .cp-fields label {cursor:pointer}
 .cp-min[aria-pressed=true] {color:var(--link)}
 @media(max-width:720px){.cp-promo span {display:block}.cp-promo strong {max-width:76px}}
+
+/* Comparación e historial */
+.cp-links button {padding-inline:clamp(6px,1.15vw,18px)}
+.cp-grid article {display:flex;flex-direction:column}
+.cp-grid article>a {flex:1;height:auto}
+.intel-pick {display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;border-top:1px solid var(--line);padding:10px;color:var(--muted);font-weight:600;font-size:13px}
+.intel-pick input {width:16px;height:16px}
+.intel-pick:has(:checked),.intel-note {background:var(--raised);color:var(--link)}
+.intel-pick:has(:disabled) {opacity:.6;cursor:default}
+.intel-rank {font-size:13px;font-weight:700;color:var(--good);margin-bottom:6px}
+.intel-verified {display:block;font-size:12px;color:var(--muted);margin:5px 0;line-height:1.4}
+.intel-verified i {display:inline-block;width:7px;height:7px;border-radius:100%;background:var(--muted);margin-right:5px}
+.intel-verified [data-level=stock] {background:var(--good)}
+.intel-verified [data-level=recent] {background:var(--link)}
+.intel-advice {display:grid;grid-template-columns:1fr 1fr;gap:16px;background:var(--raised);border-radius:12px;margin-bottom:16px;padding:18px;align-items:center}
+.intel-advice summary,.intel-dialog button {cursor:pointer;color:var(--link)}
+.intel-advice h2,.intel-dialog h2 {font-weight:700;font-size:19px}
+.intel-advice small:first-child {color:var(--link);font-weight:600}
+.intel-bar,.intel-dialog>div:first-child {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.intel-bar {position:sticky;bottom:12px;z-index:3;background:var(--raised);border:1px solid var(--link);padding:10px 15px;border-radius:12px;margin:18px auto 0;width:min(100%,520px);box-shadow:0 4px 14px #0005}
+.intel-bar span {flex:1}
+.intel-dialog {padding:16px;width:min(96vw,1080px);max-height:94dvh;border:1px solid var(--line);border-radius:12px}
+.intel-dialog::backdrop {background:#000b}
+.intel-scroll {overflow:auto;margin:14px 0;max-height:68dvh;border:1px solid var(--line);border-radius:8px}
+.intel-scroll table {width:100%;font-size:14px;text-align:left;font-variant-numeric:tabular-nums;background:var(--card);border-collapse:separate;border-spacing:0}
+.intel-scroll th,.intel-scroll td {padding:12px;min-width:110px;border-bottom:1px solid var(--line)}
+.intel-scroll tr>:first-child {position:sticky;left:0;background:var(--raised);min-width:130px;width:18%}
+.intel-scroll tr:last-child>* {border:0}
+.intel-scroll small {display:block;color:var(--muted)}
+.intel-dialog :is(td,th) {min-width:160px}
+.intel-dialog th a {display:block}
+.intel-dialog thead th {position:sticky;top:0;background:var(--card);z-index:1;vertical-align:top}
+.intel-dialog thead th:first-child {z-index:2;background:var(--raised)}
+@media(max-height:650px){.intel-dialog thead th {position:static}.intel-dialog thead th:first-child{position:sticky;top:auto}}
+.intel-dialog th a:hover {color:var(--link)}
+.intel-dialog .cp-cover {width:92px;border-radius:6px;margin-bottom:6px}
+.intel-dialog button {padding:5px 0}
+@media(max-width:1050px){.cp-links button {font-size:13px;padding-inline:7px}}
+@media(max-width:720px){
+ .intel-advice {grid-template-columns:1fr;gap:6px}
+ .intel-bar {font-size:12px;gap:8px;padding:8px}
+ .intel-dialog {padding:8px}
+ .intel-scroll tr>:first-child {min-width:78px;width:25%;overflow-wrap:anywhere}
+ .intel-scroll th,.intel-scroll td {padding:7px;font-size:12px}
+ .intel-dialog th,.intel-dialog td {min-width:110px}
+ .intel-dialog .cp-cover {width:68px}
+ .intel-verified {font-size:11px}
+}

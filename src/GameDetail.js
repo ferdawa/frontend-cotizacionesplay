@@ -1,3 +1,4 @@
+import { Advice, Verification } from "./Intelligence";
 import { launch } from "./Market";
 import { PriceWatch, isNew } from "./PriceWatch";
 import React, { useState } from "react";
@@ -18,7 +19,7 @@ function conditionOf(offer) {
   })[offer.condition] || "Nuevo";
 }
 
-export default function GameDetail({ watch, game, offers, saved, formatPrice, GameCover, updatePrices, updating, cooldown }) {
+export default function GameDetail({ now, offline, watch, game, offers, saved, formatPrice, GameCover, updatePrices, updating, cooldown }) {
   const [format, setFormat] = useState("");
   const [digitalAlert, setDigitalAlert] = useState(false);
   const physical = offers.find(o => o.format !== "digital" && isNew(o));
@@ -96,6 +97,7 @@ export default function GameDetail({ watch, game, offers, saved, formatPrice, Ga
         </label>
       </section>
       </section>
+      <Advice offer={physical} {...{game,now,offline,formatPrice}}/>
       <PriceWatch key={String(digitalAlert)} game={game} watch={watch} digital={digitalAlert} offer={digitalAlert ? digital : physical} formatPrice={formatPrice} />
       <section className="compare">
         <div className="detail-actions">
@@ -105,6 +107,7 @@ export default function GameDetail({ watch, game, offers, saved, formatPrice, Ga
           <Filter label="Vendedor" all="Todos los vendedores" values={offers.map(o => o.seller)} value={seller} onChange={setSeller} />
           <Filter label="Medio de pago" all="Todos los medios" values={offers.map(o => o.paymentMethod)} value={payment} onChange={setPayment} />
         </div>
+        <p className="cp-note mb-3">La hora indica cuándo se consultó cada oferta en Chile. Stock informado significa que la tienda señaló disponibilidad hace menos de 24 horas. Confirma el precio final y el despacho en la tienda.</p>
         {best ? (
           <table aria-label="Comparación de precios">
             <thead><tr><th>Tienda y vendedor</th><th>Estado</th><th>Precio (CLP)</th><th>Enlace</th></tr></thead>
@@ -119,7 +122,8 @@ export default function GameDetail({ watch, game, offers, saved, formatPrice, Ga
                   <strong className="capitalize">{offer.store === "psstore" ? "PlayStation Store" : offer.store || offer.seller}</strong>
                   {offer.store !== "psstore" && offer.seller && offer.seller.toLowerCase() !== offer.store?.toLowerCase() && <small>Vende {offer.seller}</small>}
                   <small>{offer.name}</small>
-                  <small>{offer.availability==="stock" ? "En stock" : "Confirmar stock"}{offer.verifiedAt && " · "+new Date(offer.verifiedAt).toLocaleString("es-CL")}</small>
+                  <Verification {...{offer,now,offline}}/>
+                  {offer.verifiedAt && <small>{new Date(offer.verifiedAt).toLocaleString("es-CL",{timeZone:"America/Santiago"})} · Chile</small>}
                 </td>
                 <td><small>{offer.format === "digital" ? "Digital" : "Físico"}</small><span className={conditionOf(offer) === "Usado" ? "bg-red-600 text-white rounded px-2" : ""}>{conditionOf(offer)}</span></td>
                 <td><strong>{offer.fx && "≈ "}{formatPrice(offer.price)}</strong>

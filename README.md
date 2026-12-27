@@ -157,3 +157,13 @@ Cloudflare ejecuta `worker.mjs` únicamente para `/sitemap.xml`. Consulta el cat
 El navegador genera JSON-LD de producto con precios CLP enlazados, excluyendo conversiones aproximadas. Al navegar fuera de la ficha o utilizar el catálogo sin conexión se elimina el marcado. Sharp genera portadas WebP de 256 y 512 píxeles durante la compilación.
 
 En Search Console usa la propiedad de prefijo de URL con la dirección pública y envía `sitemap.xml` después de verificar la etiqueta HTML. La variable de compilación `GOOGLE_SITE_VERIFICATION` permite reemplazar el identificador público. Web Analytics se incluye una sola vez en el HTML público. Para cambiar el identificador público define `CF_WEB_ANALYTICS_TOKEN` en la compilación. Un valor vacío desactiva la integración. Evita activar simultáneamente la inyección automática.
+
+## Inteligencia de precios
+
+- **Ofertas del día** considera ofertas físicas nuevas verificadas en la fecha de Santiago con al menos un 1% de ahorro frente al promedio de mínimos diarios previos de los últimos 30 días. Ordena por porcentaje, luego por ahorro en pesos y finalmente por precio. Los filtros afectan las ofertas candidatas. El promedio siempre considera todas las tiendas.
+- **Consejo de compra** requiere al menos tres días con registros y una consulta de menos de 24 horas. Una diferencia de al menos 10% por debajo del promedio sugiere comprar y de al menos 10% por encima sugiere esperar. Es una referencia histórica, sin predicción de precios.
+- **Comparar** admite de dos a cuatro juegos en la misma sesión de navegación. Distingue los precios nuevos físicos de los digitales y marca las conversiones aproximadas.
+- **Evolución por tienda** separa los formatos, calcula un mínimo por día y muestra la diferencia entre el primer y el último dato del período. Los días sin observaciones no se imputan.
+- **Vigencia** utiliza la fecha de consulta de cada oferta. Solo muestra stock informado para una oferta marcada por la tienda con menos de 24 horas de antigüedad. Una copia offline no entra en el ranking ni genera consejos de compra.
+
+Estos cálculos usan el catálogo y el historial que ya consulta la aplicación. No disparan scraping ni requieren tareas programadas o servicios de pago.
