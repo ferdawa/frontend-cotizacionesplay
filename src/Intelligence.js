@@ -63,15 +63,15 @@ export function CompareBar({games,normalize,formatPrice,navigate,clear,toggle,no
   const entries=games.map(game=>{
     const offers=normalize(game.prices).filter(isNew);
     const physical=offers.find(o=>o.format!=="digital");
-    const digital=offers.find(o=>o.format==="digital");
+
     const advice=evaluatePrice(game,physical,now,offline);
-    return {game,physical,digital,advice,stores:new Set(offers.map(o=>o.store).filter(Boolean)).size};
+    return {game,physical,advice,stores:new Set(offers.map(o=>o.store).filter(Boolean)).size};
   });
   const money=value=>value?formatPrice(value):"—";
   const price=offer=>offer?<><b>{offer.fx?"≈ ":""}{money(offer.price)}</b><small>{offer.seller||offer.store}</small>
     <Verification {...{offer,now,offline}}/></>:"Sin oferta";
   const rows=[
-    ["Físico nuevo",e=>price(e.physical)],["Digital",e=>price(e.digital)],
+    ["Físico nuevo",e=>price(e.physical)],
     ["Tiendas con ofertas nuevas",e=>e.stores],["Promedio físico · 30 días",e=>money(e.game.priceTrend?.average)],
     ["Mínimo físico previo",e=>money(e.game.priceTrend?.historicalLow)],
     ["Consejo · físico",e=><><b>{e.advice.title}</b><small>{e.advice.reason}</small></>],

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { ExternalLink, Link2 } from "lucide-react";
 
 const names = {
-  psstore: "PlayStation Store", abc: "ABC", lider: "Lider", spdigital: "SP Digital", pcfactory: "PC Factory",
+  ripley: "Ripley", hites:"Hites", abc: "ABC", lider: "Lider", spdigital: "SP Digital", pcfactory: "PC Factory",
   weplay: "WePlay", mercadolibre: "Mercado Libre", mathogames: "Mathogames",
   yoshigame: "YoshiGame", fixgames: "Fix Games", falabella: "Falabella", paris: "Paris",
   sniper: "Sniper", "8bits": "8Bits", bestmart: "Bestmart", todojuegos: "TodoJuegos",
@@ -59,7 +59,7 @@ function Editor({ api, game, store, token, row, reload, refresh }) {
     <div className="flex justify-between items-center">
       <h2 className="font-bold text-lg">{names[store]}</h2>
       {row ? <a href={row.url} target="_blank" rel="noreferrer" className="text-sky-300">Abrir ficha ↗</a>
-        : <span className="text-sm text-zinc-400">{["spdigital", "pcfactory"].includes(store) ? "Solo enlace manual" : store === "psstore" ? "Ficha oficial" : "Automático"}</span>}
+        : <span className="text-sm text-zinc-400">{["spdigital", "pcfactory","ripley","hites"].includes(store) ? "Solo enlace manual" : "Automático"}</span>}
     </div>
     <label className="block mt-4 text-sm text-zinc-300">Enlace del producto en {names[store]}
       <input className={field} type="url" value={url} placeholder="https://…" onChange={e => { setUrl(e.target.value); setMessage(""); }} />
@@ -73,7 +73,7 @@ function Editor({ api, game, store, token, row, reload, refresh }) {
         if (window.confirm("¿Eliminar el enlace y volver a la búsqueda automática?")) run("DELETE");
       }}>Eliminar</button>}
     </div>
-    <button disabled={!row && ["spdigital", "pcfactory"].includes(store)}
+    <button disabled={!row && ["spdigital", "pcfactory","ripley","hites"].includes(store)}
       className="mt-4 text-sm font-semibold text-sky-300 disabled:opacity-50" onClick={() => run("UPDATE")}>Actualizar solo {names[store]}</button>
     <p role="status" className="mt-3 text-sm text-sky-200">{busy ? "Procesando…" : message}</p>
     {row && <div className="text-sm text-zinc-400">
@@ -143,7 +143,7 @@ function GameForm({ game, api, token, saved, cancel }) {
           <label>Título<input className={field} name="title" required maxLength={150} defaultValue={game?.title || game?.name || ""}/></label>
           <div className="grid sm:grid-cols-2 gap-x-3">
             <label>Plataforma<select className={field} name="platform" defaultValue={game?.platform || "PS5"}>
-              <option>PS5</option><option>PS4</option>
+              <option>PS5</option><option>PS4</option><option>Nintendo Switch</option><option>Nintendo Switch 2</option><option>Xbox Series X</option><option>Xbox One</option>
             </select></label>
             <label>Edición<input className={field} name="edition" placeholder="Ej. Deluxe Edition" maxLength={70} defaultValue={game?.edition || ""}/></label>
           </div>
@@ -152,6 +152,7 @@ function GameForm({ game, api, token, saved, cancel }) {
             <label className="flex items-center gap-2 mb-3"><input name="preorder" type="checkbox" defaultChecked={!!game?.preorder}/> Preventa anunciada</label>
           </div>
           <div className="grid sm:grid-cols-2 gap-x-3">
+            {[["players","Jugadores"],["languages","Idiomas"],["publisher","Editor"],["rating","Clasificación"]].map(([key,label])=><label key={key}>{label}<input className={field} name={key} defaultValue={game?.[key]||""} maxLength={100}/></label>)}
             <label>Género<input className={field} name="genre" defaultValue={game?.genre || ""} maxLength={70}/></label>
             <label>Desarrollador<input className={field} name="developer" defaultValue={game?.developer || ""} maxLength={100}/></label>
           </div>

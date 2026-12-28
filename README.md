@@ -1,6 +1,6 @@
 # Cotizaciones Play · Frontend
 
-Compara precios de juegos de PS4 y PS5 en tiendas chilenas. Busca por nombre o alias, filtra por plataforma y presupuesto, ordena por precio o descuento y guarda favoritos en tu navegador.
+Compara precios de juegos físicos de PlayStation, Nintendo Switch y Xbox en tiendas chilenas. Busca por nombre o alias, filtra por plataforma y presupuesto, ordena por precio o descuento y guarda favoritos en tu navegador.
 
 [Abre Cotizaciones Play](https://frontend-cotizacionesplay.mrlokendero.workers.dev) · [Repositorio del backend](https://github.com/ferdawa/backend-cotizacionesplay)
 
@@ -119,7 +119,7 @@ Con npm ci y npm run build se ejecutan las pruebas antes de compilar y se genera
 
 Entra en `/admin` o usa **Administrar enlaces** al pie del catálogo. Usa la clave ADMIN_TOKEN del backend exclusivamente en el formulario. Nunca la incluyas en REACT_APP_API_URL ni en las variables de compilación. El panel conserva la clave en memoria hasta salir o recargar.
 
-Selecciona el juego y su plataforma. Pega una ficha pública de cualquiera de las 16 tiendas, prueba la lectura y guarda el enlace. Para Ghost of Yotei en PS5 puedes cargar dos enlaces históricos de ejemplo. Si hay un bloqueo, el enlace todavía permite visitar la tienda desde la página del juego. La actualización de precios del catálogo sigue su programación habitual.
+Selecciona el juego y su plataforma. Pega una ficha pública de cualquiera de las 17 tiendas, prueba la lectura y guarda el enlace. Para Ghost of Yotei en PS5 puedes cargar dos enlaces históricos de ejemplo. Si hay un bloqueo, el enlace todavía permite visitar la tienda desde la página del juego. La actualización de precios del catálogo sigue su programación habitual.
 
 En **Catálogo**, edita el título, los alias, la plataforma, la edición y la URL de la portada. Crea una ficha independiente para cada variante para evitar mezclar historiales. Eliminar retira el juego del listado y conserva su historial.
 
@@ -132,13 +132,11 @@ En **Enlaces**, usa **Actualizar solo** para consultar y publicar los precios de
 - **Próximos lanzamientos** ordena fechas en horario de Chile y muestra preventas sin fecha al final. En /admin se puede editar la fecha y marcar una preventa.
 - **/favoritos** y **Mis alertas** permiten activar avisos del navegador. Se guardan por dispositivo. Al abrir la página y cada cinco minutos mientras está visible se comprueban los objetivos y bajadas de favoritos. No se envían avisos con la página cerrada ni se necesita un proveedor de notificaciones.
 
-## Físico y digital
+## Portada y catálogo físico
 
-Filtra por formato en el catálogo o compara ambas opciones en la ficha. La diferencia considera las mejores copias nuevas de cada formato. La tabla también permite revisar usados y reacondicionados. Se presume formato físico si la tienda minorista no indica que sea digital.
+En `/` se muestran accesos por consola, ofertas, estrenos y títulos recién añadidos. El catálogo completo está en `/catalogo`, el directorio en `/tiendas` y las ofertas de cada comercio en `/tienda/:id`. Ripley, Hites, PC Factory y SP Digital necesitan enlaces de producto en Administración. SP Digital es el nombre de la tienda.
 
-Los importes con ≈ son estimaciones en pesos chilenos. La ficha muestra el precio original en USD, la tasa y la fecha. Cada formato tiene su propio objetivo de precio e historial. Los objetivos anteriores y los registros históricos sin formato se consideran físicos.
-
-En Administración → Enlaces, utiliza la dirección de PlayStation Store Chile con la ruta /es-cl/product/ para añadir o cambiar la edición digital. PC Factory y SP Digital solo se consultan si hay una ficha guardada.
+Se excluyen ofertas rotuladas como descargas, cuentas y códigos. El texto comercial puede ser incompleto. Confirma con la tienda el contenido de la caja. Las fichas muestran los campos técnicos disponibles y el origen de los datos importados. La fecha de preventa de un comercio puede cambiar.
 
 ## Catálogo y diseño
 
@@ -162,8 +160,8 @@ En Search Console usa la propiedad de prefijo de URL con la dirección pública 
 
 - **Ofertas del día** considera ofertas físicas nuevas verificadas en la fecha de Santiago con al menos un 1% de ahorro frente al promedio de mínimos diarios previos de los últimos 30 días. Ordena por porcentaje, luego por ahorro en pesos y finalmente por precio. Los filtros afectan las ofertas candidatas. El promedio siempre considera todas las tiendas.
 - **Consejo de compra** requiere al menos tres días con registros y una consulta de menos de 24 horas. Una diferencia de al menos 10% por debajo del promedio sugiere comprar y de al menos 10% por encima sugiere esperar. Es una referencia histórica, sin predicción de precios.
-- **Comparar** admite de dos a cuatro juegos en la misma sesión de navegación. Distingue los precios nuevos físicos de los digitales y marca las conversiones aproximadas.
-- **Evolución por tienda** separa los formatos, calcula un mínimo por día y muestra la diferencia entre el primer y el último dato del período. Los días sin observaciones no se imputan.
+- **Comparar** admite de dos a cuatro juegos en la misma sesión de navegación. Compara precios de copias físicas nuevas.
+- **Evolución por tienda** calcula un mínimo por día y muestra la diferencia entre el primer y el último dato del período. Los días sin observaciones no se imputan.
 - **Vigencia** utiliza la fecha de consulta de cada oferta. Solo muestra stock informado para una oferta marcada por la tienda con menos de 24 horas de antigüedad. Una copia offline no entra en el ranking ni genera consejos de compra.
 
 Estos cálculos usan el catálogo y el historial que ya consulta la aplicación. No disparan scraping ni requieren tareas programadas o servicios de pago.

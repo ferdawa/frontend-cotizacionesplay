@@ -97,11 +97,11 @@ export default function PriceHistorySection({historyData, loading, error, days, 
   const [selected,select] = useState([]);
   const [newOnly,setNew] = useState(false);
   const [cursor,inspect] = useState(null);
-  const [format, setFormat] = useState("");
+
   const rows = (historyData?.history || []).map(r=>({
     day:r.day || toDayKey(r.recordedAt), store:r.store, format:r.format==="digital"?"Digital":"Físico",
     price:newOnly?r.bestNewPrice:r.bestPrice
-  })).filter(r=>r.day && r.price>0 && (!format || r.format===format));
+  })).filter(r=>r.day && r.price>0 && r.format==="Físico");
   const stores = [...new Set(rows.map(r=>r.store))];
   const active = selected.filter(s=>stores.includes(s));
   const series = new Map();
@@ -124,9 +124,6 @@ export default function PriceHistorySection({historyData, loading, error, days, 
   return <section className="cp-history">
     <div className="detail-actions"><h2 className="text-xl font-bold mr-auto">Historial de precios</h2>
       {RANGE_OPTIONS.map(o=><button key={o.label} aria-pressed={days===o.value} onClick={()=>{inspect(null);onDaysChange(o.value);}}>{o.label}</button>)}
-      <select aria-label="Formato del historial" value={format} onChange={e=>{setFormat(e.target.value);inspect(null);select([]);}}>
-        <option value="">Ambos formatos</option><option>Físico</option><option>Digital</option>
-      </select>
       <label><input type="checkbox" checked={newOnly} onChange={e=>{setNew(e.target.checked);inspect(null);}}/> Solo nuevos</label>
     </div>
     {loading?"Cargando historial…":error || (!date?"Sin registros para esta selección.":<>
@@ -134,7 +131,7 @@ export default function PriceHistorySection({historyData, loading, error, days, 
         <div>Máximo histórico<strong>{formatPrice(max)}</strong></div>
         <div>Ahorro del último mínimo frente al máximo<strong>{formatPrice(max-values.at(-1))} · {Math.round(100*(1-values.at(-1)/max))}%</strong></div></div>
       <p>Los extremos corresponden a los mínimos diarios del período seleccionado.</p>
-      <p>Mínimos diarios en CLP · Digital estimado · {formatDayLabel(dates[0])} – {formatDayLabel(dates.at(-1))}</p>
+      <p>Mínimos diarios en CLP · Físicos · {formatDayLabel(dates[0])} – {formatDayLabel(dates.at(-1))}</p>
       <svg viewBox="0 0 800 230" role="img" aria-label="Gráfico de evolución diaria de precios"
         onPointerMove={e=>{
           const box=e.currentTarget.getBoundingClientRect(), px=(e.clientX-box.left)*800/box.width;

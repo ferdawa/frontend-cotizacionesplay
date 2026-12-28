@@ -5,7 +5,7 @@ import React, { useState } from "react";
 import { ExternalLink, Heart, RefreshCw, Share2 } from "lucide-react";
 
 const storeDomains = {
-  psstore: "store.playstation.com", abc: "www.abc.cl", lider: "www.lider.cl", pcfactory: "www.pcfactory.cl", spdigital: "www.spdigital.cl",
+  ripley:"simple.ripley.cl",hites:"www.hites.com", abc: "www.abc.cl", lider: "www.lider.cl", pcfactory: "www.pcfactory.cl", spdigital: "www.spdigital.cl",
   mercadolibre: "www.mercadolibre.cl",
   mathogames: "www.mathogames.cl", yoshigame: "yoshigame.cl", fixgames: "fixgames.cl",
   sniper: "sniper.cl", "8bits": "www.8-bits.cl", bestmart: "www.bestmart.cl",
@@ -20,18 +20,13 @@ function conditionOf(offer) {
 }
 
 export default function GameDetail({ now, offline, watch, game, offers, saved, formatPrice, GameCover, updatePrices, updating, cooldown }) {
-  const [format, setFormat] = useState("");
-  const [digitalAlert, setDigitalAlert] = useState(false);
-  const physical = offers.find(o => o.format !== "digital" && isNew(o));
-  const digital = offers.find(o => o.format === "digital" && isNew(o));
-  const ps = game.prices?.find(p => p.store === "psstore")?.results?.[0];
+  const physical = offers.find(isNew);
   const [condition, setCondition] = useState("");
   const [seller, setSeller] = useState("");
   const [payment, setPayment] = useState("");
   const [shareMessage, setShareMessage] = useState("");
   const favorite = saved.favorites.includes(game.id);
   const visible = offers.filter(offer =>
-    (!format || (offer.format === "digital" ? "Digital" : "Físico") === format) &&
     (!condition || conditionOf(offer) === condition) &&
     (!seller || offer.seller === seller) &&
     (!payment || offer.paymentMethod === payment)
@@ -58,7 +53,7 @@ export default function GameDetail({ now, offline, watch, game, offers, saved, f
         <div>
           <span className="text-sky-300 font-semibold">{game.platform}</span>
           <h1>{game.name}</h1>
-          <dl>{[["Género",game.genre],["Desarrollador",game.developer],["Estreno",game.releaseDate?.split("-").reverse().join("/")],["Edición",game.edition]].map(([label,value])=>value && <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+          <dl>{[["Género",game.genre],["Desarrollador",game.developer],["Estreno",game.releaseDate?.split("-").reverse().join("/")],["Agregado",game.firstSeen && new Date(game.firstSeen).toLocaleDateString("es-CL")]].map(([label,value])=>value && <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
           {launch(game, offers) && <p className="text-sky-300">{launch(game, offers)}</p>}
           {best && <p className="mb-3">Desde <strong className="text-2xl">{best.fx && "≈ "}{formatPrice(best.price)}</strong></p>}
           {game.lastUpdate && <p className="text-sm text-zinc-400">Actualizado el {new Date(game.lastUpdate).toLocaleString("es-CL")}</p>}
@@ -74,35 +69,17 @@ export default function GameDetail({ now, offline, watch, game, offers, saved, f
           </div>
           <span role="status" className="break-all">{shareMessage}</span>
         </div>
-      <section className="cp-deals" aria-label="Físico frente a digital">
-        <h2 className="font-bold text-xl mb-3">Comparar formatos · nuevos</h2>
-        <div className="grid sm:grid-cols-2 gap-3">
-          {[["Físico", physical], ["Digital", digital]].map(([title, item]) =>
-            <div className="rounded-xl border border-zinc-700 p-4 bg-zinc-900" key={title}>
-              <h3 className="text-sm text-sky-300">{title}</h3>
-              <strong className="block my-1 text-xl">{item ? (item.fx ? "≈ " : "") + formatPrice(item.price) : "Sin precio en CLP"}</strong>
-              {item && <span>{item.seller || item.store}</span>}
-              {item?.originalUSD && <span> · US${item.originalUSD.toFixed(2)}</span>}
-              {title === "Digital" && ps?.originalUSD && !ps.price && <a className="text-sky-300" href={ps.url} target="_blank" rel="noreferrer">Ver en PlayStation Store · US${ps.originalUSD.toFixed(2)}</a>}
-            </div>)}
-        </div>
-        {physical && digital && <p className="text-emerald-300 my-3">{physical.price === digital.price ? "Mismo precio en ambos formatos" :
-          (digital.price < physical.price ? "Digital" : "Físico") + " cuesta " + (digital.fx ? "aproximadamente " : "") + formatPrice(Math.abs(physical.price - digital.price)) + " menos"}</p>}
-        {ps?.fx && <p className="text-xs text-zinc-400 my-2">Conversión referencial de Frankfurter · 1 USD ≈ {ps.fx.rate.toLocaleString("es-CL")} CLP · {ps.fx.date}. El cobro final puede variar.</p>}
-        <p className="text-xs text-zinc-400 my-2">El formato físico se presume en tiendas minoristas cuando la publicación no indica formato digital. Confirma la ficha antes de comprar.</p>
-        <label className="block mt-4">Formato de alerta
-          <select className="ml-2 bg-zinc-800 rounded-lg p-2" value={digitalAlert ? "digital" : "physical"} onChange={e => setDigitalAlert(e.target.value === "digital")}>
-            <option value="physical">Físico</option><option value="digital">Digital</option>
-          </select>
-        </label>
+      <section className="cp-deals">
+        <h2 className="text-xl font-bold">Ficha técnica</h2>
+        <dl>{[["Plataforma",game.platform],["Formato","Físico"],["Edición",game.edition||"Según publicación"],["Jugadores",game.players],["Idiomas",game.languages],["Editor",game.publisher],["Clasificación",game.rating],["Tiendas con precio",String(new Set(offers.map(o=>o.store)).size)]].map(([k,v])=>v && <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        {game.source && <a className="home-link" href={"/tienda/"+game.source}>Datos según tienda · {game.source}</a>}
       </section>
       </section>
       <Advice offer={physical} {...{game,now,offline,formatPrice}}/>
-      <PriceWatch key={String(digitalAlert)} game={game} watch={watch} digital={digitalAlert} offer={digitalAlert ? digital : physical} formatPrice={formatPrice} />
+      <PriceWatch game={game} watch={watch} offer={physical} formatPrice={formatPrice} />
       <section className="compare">
         <div className="detail-actions">
           <h2 className="text-xl font-bold mr-auto">Precios por tienda</h2>
-          <Filter label="Formato" all="Todos los formatos" values={offers.map(o => o.format === "digital" ? "Digital" : "Físico")} value={format} onChange={setFormat} />
           <Filter label="Estado" all="Todos los estados" values={offers.map(conditionOf)} value={condition} onChange={setCondition} />
           <Filter label="Vendedor" all="Todos los vendedores" values={offers.map(o => o.seller)} value={seller} onChange={setSeller} />
           <Filter label="Medio de pago" all="Todos los medios" values={offers.map(o => o.paymentMethod)} value={payment} onChange={setPayment} />
@@ -119,7 +96,7 @@ export default function GameDetail({ now, offline, watch, game, offers, saved, f
                       alt="" width="18" height="18" className="inline-block mr-2"
                       referrerPolicy="no-referrer" onError={event => { event.currentTarget.hidden = true; }} />
                   )}
-                  <strong className="capitalize">{offer.store === "psstore" ? "PlayStation Store" : offer.store || offer.seller}</strong>
+                  <a className="store-link capitalize" href={"/tienda/"+offer.store?.toLowerCase()}>{offer.store || offer.seller}</a>
                   {offer.store !== "psstore" && offer.seller && offer.seller.toLowerCase() !== offer.store?.toLowerCase() && <small>Vende {offer.seller}</small>}
                   <small>{offer.name}</small>
                   <Verification {...{offer,now,offline}}/>

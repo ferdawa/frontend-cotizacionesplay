@@ -224,3 +224,42 @@ button:disabled {opacity:.45}
  .intel-dialog .cp-cover {width:68px}
  .intel-verified {font-size:11px}
 }
+
+.home-heading,.home-heading h2,.home-platforms button,.home-release,.home-shops a {display:flex;align-items:center;gap:10px}
+.home-heading {justify-content:space-between;margin:26px 0 15px}
+.home-heading:first-child {margin-top:0}
+.home-heading h1 {margin:8px 0}
+.home-heading h2 {font-size:21px;font-weight:700;line-height:1.25}
+.home-heading svg,.home-link,.home-heading a,.home-heading button:not(.cp-blue),.home-platforms svg,.home-shops svg {color:var(--link)}
+.home-heading .cp-blue svg {color:white}
+.home-heading button {white-space:nowrap}
+.home-platforms,.home-shops,.home-split {display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.home-platforms {margin-bottom:26px}
+.home-platforms button,.home-shops a,.home-release {background:var(--card);border:1px solid var(--line);padding:14px;border-radius:8px}
+.home-platforms button:hover,.home-shops a:hover,.home-release:hover {border-color:var(--link);background:var(--raised)}
+.home-platforms small {margin-left:auto;font-weight:700;color:var(--link)}
+.home-shops {grid-template-columns:repeat(4,minmax(0,1fr))}
+.home-shops a {flex-wrap:wrap}
+.home-shops small,.home-release small {display:block;color:var(--muted);width:100%}
+.home-split {grid-template-columns:minmax(0,1fr) 265px;gap:24px}
+.home-release {margin-bottom:8px;padding:9px}
+.home-release .cp-cover {flex:0 0 52px;border-radius:4px}
+.home-release small {margin-top:4px}
+.home .cp-platform {margin:0 0 6px}
+.home .cp-info h2 {margin-bottom:6px}
+.compare a.store-link {display:inline;background:none;color:var(--link);padding:0;white-space:normal}
+.cp-deals dd {overflow-wrap:anywhere;min-width:0}
+@media(max-width:1000px){
+ .home-split {display:block}
+ .home-split section+section {margin-top:24px}
+ .home-platforms {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:720px){
+ .home-platforms,.home-shops {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .home-platforms button,.home-shops a {padding:10px;font-size:13px;gap:5px}
+ .home-platforms svg {width:16px;flex-shrink:0}
+ .home-heading h2 {font-size:18px}
+ .home-heading button {font-size:13px}
+ .home .home-heading h1 {font-size:22px}
+ .home-heading {gap:6px}
+}

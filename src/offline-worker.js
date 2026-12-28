@@ -41,7 +41,7 @@ self.addEventListener("fetch", event => {
   if (url.pathname === "/api/games" && request.destination === "") {
     event.respondWith(readCatalog(request));
   } else if (url.origin === self.location.origin) {
-    if (request.mode === "navigate" && (url.pathname === "/" || url.pathname === "/favoritos" || url.pathname.startsWith("/juego/"))) {
+    if (request.mode === "navigate" && (url.pathname === "/" || url.pathname === "/favoritos" || url.pathname === "/catalogo" || url.pathname.startsWith("/tienda") || url.pathname.startsWith("/juego/"))) {
       event.respondWith(fetch(request).catch(async () => {
         const cache = await caches.open(cacheName);
         const shell = await cache.match("/");

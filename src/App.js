@@ -1,4 +1,4 @@
-import { updateHead } from "./seo";
+import { updateHead, physical } from "./seo";
 import React, { useState, useEffect, useCallback } from "react";
 import { AlertCircle } from "lucide-react";
 import axios from "axios";
@@ -91,11 +91,11 @@ export function normalizePriceOffers(prices) {
   const offers = [];
 
   prices.forEach((entry) => {
-    if (!entry) return;
+    if (!physical(entry)) return;
 
     if (Array.isArray(entry.results)) {
       entry.results.forEach((item) => {
-        if (typeof item?.price === "number" && item.price > 0) {
+        if (physical(item) && typeof item?.price === "number" && item.price > 0) {
           offers.push({
             ...item,
             store: entry.store || item.store,
@@ -437,7 +437,7 @@ function App() {
         {saved.storageError && <p role="alert">Los favoritos solo se conservarán durante esta sesión.</p>}
 
         {offline && <p role="status" className="mb-4">Últimos precios guardados. No se pudo verificar el catálogo en línea.</p>}
-        {!offline && watching && games.flatMap(game => [false, true].map(digital => {
+        {!offline && watching && games.flatMap(game => [false].map(digital => {
           const key = digital ? "digital-" + game.id : game.id;
           const target = watch.targets[key];
           if (!target) return null;
@@ -448,12 +448,12 @@ function App() {
             Objetivo alcanzado · {game.name} {game.platform} · {digital ? "Digital" : "Físico"} a {offer.fx && "≈ "}{formatPrice(offer.price)} en {offer.store === "psstore" ? "PlayStation Store" : offer.store}
           </a>;
         }))}
-        <Catalog now={now} offline={offline} watch={watch} visible={route === "/" || route === "/favoritos"} onlyFavorites={route === "/favoritos"} games={games} saved={saved} navigate={navigate}
+        <Catalog now={now} offline={offline} watch={watch} route={route} visible={route === "/catalogo" || route === "/favoritos"} onlyFavorites={route === "/favoritos"} games={games} saved={saved} navigate={navigate}
             normalize={normalizePriceOffers} formatPrice={formatPrice}
             GameCover={GameCover} PlatformBadge={PlatformBadge} />
-        {route !== "/" && route !== "/favoritos" && (
+        {route !== "/" && route !== "/catalogo" && route !== "/tiendas" && !route.startsWith("/tienda/") && route !== "/favoritos" && (
           <main>
-            <a href="/" onClick={navigate} className="inline-block mb-6 text-sky-300">← Volver al catálogo</a>
+            <a href="/catalogo" onClick={navigate} className="inline-block mb-6 text-sky-300">← Volver al catálogo</a>
             {route === "/admin" ? <Admin api={API_URL} games={games} setGames={setGames} /> : selectedGame ? (
               <>
                 <GameDetail now={now} offline={offline} watch={watch} key={selectedGame.id} game={selectedGame} saved={saved}

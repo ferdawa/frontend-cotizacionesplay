@@ -62,7 +62,7 @@ export function useNotifications(games, favorites, targets, getOffer, offline) {
     if (!enabled || offline || !games.length || document.hidden) return;
     try {
       if (localStorage.getItem(pref) !== "on") return;
-      const items = games.flatMap(game => [false, true].map(digital => {
+      const items = games.flatMap(game => [false].map(digital => {
         const alertKey = digital ? "digital-" + game.id : game.id;
         return { game: { ...game, alertKey }, offer: getOffer(game, digital),
           target: targets[alertKey], favorite: favorites.includes(game.id) };

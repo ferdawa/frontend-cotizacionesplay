@@ -14,7 +14,7 @@ jest.mock("axios", () => ({
 beforeEach(() => {
   jest.clearAllMocks();
   jest.spyOn(global, "fetch").mockResolvedValue({ ok: true, json: async () => [] });
-  window.history.replaceState(null, "", "/");
+  window.history.replaceState(null, "", "/catalogo");
 });
 afterEach(() => jest.restoreAllMocks());
 
@@ -232,7 +232,7 @@ test("muestra y actualiza el historial de precios al seleccionar un juego", asyn
 });
 
 test("permite buscar por alias, filtrar por presupuesto y guardar favoritos", async () => {
-  window.history.replaceState(null, "", "/");
+  window.history.replaceState(null, "", "/catalogo");
   localStorage.clear();
   const games = [
     { id: 1, name: "GTA 6", aliases: ["GTA VI"], platform: "PS5",
@@ -322,7 +322,7 @@ test("ordena bajadas de nuevos, distingue récords y precios por tienda", async 
   expect(screen.getByRole("article")).toHaveTextContent("Segundo");
   fireEvent.click(screen.getByRole("button", { name: /Próximos lanzamientos/ }));
   expect(screen.getByRole("article")).toHaveTextContent("2099");
-  fireEvent.click(screen.getByRole("button", { name: "Tiendas" }));
+  fireEvent.click(screen.getByRole("button", { name: "Filtrar por tienda" }));
   fireEvent.click(screen.getByLabelText("Sniper"));
   expect(screen.getByRole("article")).toHaveTextContent("60.000");
   fireEvent.click(screen.getByLabelText("Paris"));
@@ -332,7 +332,7 @@ test("ordena bajadas de nuevos, distingue récords y precios por tienda", async 
   fireEvent.click(screen.getByLabelText("Modo oscuro"));
 });
 
-test("compara formatos nuevos, muestra dólares y separa alertas digitales", async () => {
+test("excluye publicaciones y alertas digitales", async () => {
   localStorage.clear();
   window.history.replaceState(null, "", "/juego/15");
   const game = { id: 15, name: "Minecraft", platform: "PS5", prices: [
@@ -345,16 +345,27 @@ test("compara formatos nuevos, muestra dólares y separa alertas digitales", asy
     data: { data: url.endsWith("/api/games") ? [game] : { history: [] } },
   }));
   render(<App/>);
-  await screen.findByText(/Digital cuesta aproximadamente.*20.000 menos/);
-  fireEvent.change(screen.getByLabelText("Formato"), { target: { value: "Digital" } });
-  expect(screen.getByRole("table", { name: "Comparación de precios" })).not.toHaveTextContent("Sniper");
-  fireEvent.change(screen.getByLabelText("Formato de alerta"), { target: { value: "digital" } });
-  fireEvent.change(screen.getByLabelText("Precio objetivo en pesos"), { target: { value: "25000" } });
-  fireEvent.click(screen.getByText("Crear alerta"));
-  expect(screen.getByText(/Objetivo alcanzado/)).toHaveTextContent("Digital");
-  fireEvent.change(screen.getByLabelText("Formato de alerta"), { target: { value: "physical" } });
-  expect(screen.getByText("Crear alerta")).toBeInTheDocument();
+  const table=await screen.findByRole("table",{name:"Comparación de precios"});
+  expect(table).toHaveTextContent("Sniper");
+  expect(table).not.toHaveTextContent("PlayStation Store");
+  expect(screen.queryByLabelText("Formato de alerta")).toBeNull();
+  expect(normalizePriceOffers(game.prices)).toHaveLength(2);
 });
+
+test("inicio lleva a consola y tiendas con precios físicos",async()=>{
+  window.history.replaceState(null,"","/");
+  const games=[{id:50,name:"Mario",platform:"Nintendo Switch",prices:[{store:"sniper",price:30000}]}];
+  axios.get.mockResolvedValue({data:{data:games}});
+  render(<App/>);
+  fireEvent.click(await screen.findByRole("button",{name:/Nintendo Switch/}));
+  expect(window.location.pathname).toBe("/catalogo");
+  expect(screen.getByRole("article")).toHaveTextContent("Mario");
+  fireEvent.click(screen.getByRole("button",{name:"Tiendas"}));
+  fireEvent.click(screen.getByRole("link",{name:/Sniper/}));
+  expect(window.location.pathname).toBe("/tienda/sniper");
+  expect(screen.getByRole("article")).toHaveTextContent("30.000");
+});
+
 test("las fichas comparten su enlace canónico y las vistas privadas no se indexan", () => {
   const {metadata} = require("./seo");
   const page = metadata({name:"God of War Ragnarök",platform:"PS5",image:"/portada.png"},"/juego/3");
@@ -378,7 +389,7 @@ test("los datos de producto reflejan precios CLP y se eliminan al dejar la ficha
 
 test("ordena las ofertas del día por ahorro y permite comparar juegos entre filtros",async()=>{
   localStorage.clear();
-  window.history.replaceState(null,"","/");
+  window.history.replaceState(null,"","/catalogo");
   const games=[47000,39000,55000].map((price,i)=>({id:30+i,name:"Prueba "+i,platform:"PS5",
     prices:[{price,store:"Sniper",verifiedAt:Date.now()}],priceTrend:{average:50000,days:6}}));
   axios.get.mockResolvedValue({data:{data:games}});

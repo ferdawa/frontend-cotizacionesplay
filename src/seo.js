@@ -1,3 +1,8 @@
+const shops = require("./shops.json");
+function physical(o) {
+  return o && o.store!=="psstore" && !o.fx && !o.originalUSD && o.format!=="digital" &&
+    !/\b(digital(?:es)?|descargable|cuenta|primaria|secundaria|c[oó]digo|download|voucher|key card|game.key|dlc|gift card|licencia|steam key)\b/i.test(o.name||"");
+}
 const origin = "https://frontend-cotizacionesplay.mrlokendero.workers.dev";
 
 function gamePath(game) {
@@ -6,25 +11,27 @@ function gamePath(game) {
   return "/juego/" + slug;
 }
 
-function metadata(game, route) {
+function metadata(game, route="/") {
   const url = origin + (game ? gamePath(game) : route);
-  const title = game ? game.name + " · " + game.platform + " | Cotizaciones Play" : "Cotizaciones Play";
-  const description = "Compara precios de " + (game ? game.name + " para " + game.platform : "juegos de PS4 y PS5") +
-    " en Chile. Revisa tiendas, formatos físicos y digitales, historial de precios y alertas.";
+  const store = route.startsWith("/tienda/") ? shops[route.slice(8)] : null;
+  const heading=store || ({"/catalogo":"Videojuegos","/tiendas":"Tiendas"})[route];
+  const title = heading ? heading+" | Cotizaciones Play" : game ? game.name + " · " + game.platform + " | Cotizaciones Play" : "Cotizaciones Play";
+  const description = "Compara precios de " + (game ? game.name + " para " + game.platform : "juegos físicos de PlayStation, Nintendo Switch y Xbox"+(store?" en "+store:"")) +
+    " en Chile. Revisa tiendas, ediciones físicas, historial de precios y alertas.";
   let image = origin + "/play-512.png";
   try {
     const cover = new URL(game?.image || image, origin);
     if (cover.protocol === "https:") image = cover.href;
   } catch { /* Mantener el icono si la portada no es válida. */ }
-  return {title,url,tags:{description,robots:game || route === "/" ? "index,follow" : "noindex,follow",
+  return {title,url,tags:{description,robots:game || heading || route === "/" ? "index,follow" : "noindex,follow",
     "og:title":title,"og:url":url,"og:description":description,"og:image":image,
     "og:type":"website","og:locale":"es_CL","twitter:card":"summary_large_image"}};
 }
 
 function product(game) {
   const {url,description,tags} = metadata(game);
-  const prices = (game.prices || []).flatMap(row=>row.results || [row])
-    .filter(o=>Number.isSafeInteger(o.price) && o.price>0 && !o.fx && !o.originalUSD &&
+  const prices = (game.prices || []).filter(physical).flatMap(row=>row.results || [row])
+    .filter(o=>physical(o) && Number.isSafeInteger(o.price) && o.price>0 && !o.fx && !o.originalUSD &&
       (!o.currency || o.currency==="CLP") && /^https?:\/\//i.test(o.url || ""))
     .map(o=>o.price);
   const result = {
@@ -60,4 +67,4 @@ function updateHead(game,route,offline=false) {
     document.head.appendChild(tag);
   }
 }
-module.exports = {origin,product,gamePath,metadata,updateHead};
+module.exports = {physical,shops,origin,product,gamePath,metadata,updateHead};

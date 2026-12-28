@@ -28,6 +28,10 @@ function writePage(route, game) {
 }
 fs.mkdirSync("build/juego",{recursive:true});
 writePage("/");
+writePage("/catalogo");
+writePage("/tiendas");
+fs.mkdirSync("build/tienda",{recursive:true});
+for(const id of Object.keys(require("./src/shops.json"))) writePage("/tienda/"+id);
 writePage("/admin");
 writePage("/favoritos");
 for (const g of games) writePage(gamePath(g),g);

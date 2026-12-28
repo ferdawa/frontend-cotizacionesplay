@@ -4,7 +4,7 @@ const endpoint = "https://backend-cotizacionesplay-fklg.onrender.com/api/games";
 
 export function sitemap(games) {
   if (!Array.isArray(games) || !games.length) throw Error("Catálogo vacío");
-  const urls = new Set([seo.origin + "/"]);
+  const urls = new Set(["/","/catalogo","/tiendas",...Object.keys(seo.shops).map(id=>"/tienda/"+id)].map(route=>seo.origin+route));
   for (const game of games) {
     if (!game.name || !game.platform) throw Error("Ficha incompleta");
     urls.add(seo.origin + seo.gamePath(game));
@@ -18,7 +18,7 @@ export default {
     if (new URL(request.url).pathname !== "/sitemap.xml" || !["GET","HEAD"].includes(request.method))
       return env.ASSETS.fetch(request);
     const cache = caches.default;
-    const key = new Request(seo.origin+"/sitemap.xml");
+    const key = new Request(seo.origin+"/sitemap.xml?v=physical");
     let response = await cache.match(key);
     if (!response) {
       try {
