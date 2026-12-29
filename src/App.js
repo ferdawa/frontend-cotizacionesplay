@@ -456,7 +456,7 @@ function App() {
             <a href="/catalogo" onClick={navigate} className="inline-block mb-6 text-sky-300">← Volver al catálogo</a>
             {route === "/admin" ? <Admin api={API_URL} games={games} setGames={setGames} /> : selectedGame ? (
               <>
-                <GameDetail now={now} offline={offline} watch={watch} key={selectedGame.id} game={selectedGame} saved={saved}
+                <GameDetail api={API_URL} now={now} offline={offline} watch={watch} key={selectedGame.id} game={selectedGame} saved={saved}
                   offers={normalizePriceOffers(selectedGame.prices)} formatPrice={formatPrice}
                   GameCover={GameCover} updatePrices={updatePrices} updating={updating}
                   cooldown={getRemainingCooldown(selectedGame.id)} />

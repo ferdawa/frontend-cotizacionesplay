@@ -134,7 +134,7 @@ En **Enlaces**, usa **Actualizar solo** para consultar y publicar los precios de
 
 ## Portada y catálogo físico
 
-En `/` se muestran accesos por consola, ofertas, estrenos y títulos recién añadidos. El catálogo completo está en `/catalogo`, el directorio en `/tiendas` y las ofertas de cada comercio en `/tienda/:id`. Ripley, Hites, PC Factory y SP Digital necesitan enlaces de producto en Administración. SP Digital es el nombre de la tienda.
+En `/` se muestran accesos por consola, ofertas, estrenos y títulos recién añadidos. El catálogo completo está en `/catalogo`, el directorio en `/tiendas` y las ofertas de cada comercio en `/tienda/:id`. Ripley, PC Factory y SP Digital necesitan enlaces de producto en Administración. Hites combina catálogo y enlaces. SP Digital es el nombre de la tienda.
 
 Se excluyen ofertas rotuladas como descargas, cuentas y códigos. El texto comercial puede ser incompleto. Confirma con la tienda el contenido de la caja. Las fichas muestran los campos técnicos disponibles y el origen de los datos importados. La fecha de preventa de un comercio puede cambiar.
 
@@ -165,3 +165,11 @@ En Search Console usa la propiedad de prefijo de URL con la dirección pública 
 - **Vigencia** utiliza la fecha de consulta de cada oferta. Solo muestra stock informado para una oferta marcada por la tienda con menos de 24 horas de antigüedad. Una copia offline no entra en el ranking ni genera consejos de compra.
 
 Estos cálculos usan el catálogo y el historial que ya consulta la aplicación. No disparan scraping ni requieren tareas programadas o servicios de pago.
+
+## Portada y revisión de ofertas
+
+El catálogo base tiene 200 fichas de juegos físicos. La portada presenta precios recientes, bajas respecto del registro previo, mínimos históricos, lanzamientos y una selección por consola. Los favoritos se usan en el navegador para recomendar títulos por consola, género y desarrollador. Más vistos cuenta consultas al historial desde el arranque de la API, limita las repeticiones por minuto y omite fichas sin actividad en las últimas 24 horas.
+
+Las ofertas distinguen estado, canal de venta y región cuando hay datos. Se excluyen códigos, cuentas y Game-Key Cards identificadas. Conviene verificar el soporte físico con la tienda si la publicación no detalla el contenido.
+
+En la ficha se puede reportar una oferta desde su fila. En /admin, la pestaña Revisión permite resolver reportes, aprobar juegos, revisar la cobertura por tienda y actualizar hasta seis juegos con problemas por lote. El panel diferencia las tiendas con precio de las que ofrecen copias nuevas.

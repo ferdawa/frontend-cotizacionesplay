@@ -18,7 +18,7 @@ export default {
     if (new URL(request.url).pathname !== "/sitemap.xml" || !["GET","HEAD"].includes(request.method))
       return env.ASSETS.fetch(request);
     const cache = caches.default;
-    const key = new Request(seo.origin+"/sitemap.xml?v=physical");
+    const key = new Request(seo.origin+"/sitemap.xml?v=physical200");
     let response = await cache.match(key);
     if (!response) {
       try {

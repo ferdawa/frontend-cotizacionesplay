@@ -19,16 +19,56 @@ function conditionOf(offer) {
   })[offer.condition] || "Nuevo";
 }
 
-export default function GameDetail({ now, offline, watch, game, offers, saved, formatPrice, GameCover, updatePrices, updating, cooldown }) {
+export function provenance(offer,platform){
+  const market=["mercadolibre","falabella","paris","abc","lider","hites","ripley"].includes(offer.store);
+  const norm=s=>(s||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+  const external=market && offer.seller && norm(offer.seller)!==norm(offer.store);
+  const seller=external?"Vendedor externo":market?"Marketplace · confirmar vendedor":"Tienda";
+  const name=offer.name||"";
+  const region=/\b(japan|jap[oó]n|japon[eé]s)\b/i.test(name)?"Importación · Japón":
+    /\b(europe[oa]|europa|eur|eu|pal)\b/i.test(name)?"Edición europea":
+    /\b(usa|ntsc|am[eé]rica|latam)\b|\(US\)/i.test(name)?"Edición americana":
+    /importad[oa]|importación/i.test(name)?"Importación":"";
+  const media=platform?.includes("Switch")?(/\bcartucho\b/i.test(name)?"Cartucho indicado":"Cartucho por confirmar"):"Físico";
+  return {seller,region,media};
+}
+
+function Report({api,id,offer}){
+  const [state,setState]=useState("");
+  async function submit(e){
+    e.preventDefault();
+    const reason=e.currentTarget.elements.reason.value;
+    setState("Enviando…");
+    try{
+      const result=await fetch(api+"/api/games/"+id+"/report",{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({store:offer.store,url:offer.url,reason})});
+      setState(result.ok?"Reporte recibido":"Revisa si la oferta sigue disponible.");
+    }catch{setState("No se pudo enviar.");}
+  }
+  return <details className="offer-report"><summary>Reportar</summary>
+    {state!=="Reporte recibido" && <form onSubmit={submit}>
+      <select name="reason" aria-label={"Motivo del reporte en "+offer.store} required defaultValue="">
+        <option value="" disabled>Elige un motivo</option>
+        {["Precio incorrecto","Sin stock","Enlace roto","Otro juego o edición","Es digital","Estado incorrecto"].map(s=><option key={s}>{s}</option>)}
+      </select>
+      <button type="submit" disabled={state==="Enviando…"}>Enviar reporte</button>
+    </form>}
+    <small role="status">{state}</small>
+  </details>;
+}
+
+export default function GameDetail({ api,now, offline, watch, game, offers, saved, formatPrice, GameCover, updatePrices, updating, cooldown }) {
   const physical = offers.find(isNew);
   const [condition, setCondition] = useState("");
   const [seller, setSeller] = useState("");
+  const [channel,setChannel]=useState("");
   const [payment, setPayment] = useState("");
   const [shareMessage, setShareMessage] = useState("");
   const favorite = saved.favorites.includes(game.id);
   const visible = offers.filter(offer =>
     (!condition || conditionOf(offer) === condition) &&
     (!seller || offer.seller === seller) &&
+    (!channel || provenance(offer,game.platform).seller===channel) &&
     (!payment || offer.paymentMethod === payment)
   );
   const best = visible[0];
@@ -71,7 +111,7 @@ export default function GameDetail({ now, offline, watch, game, offers, saved, f
         </div>
       <section className="cp-deals">
         <h2 className="text-xl font-bold">Ficha técnica</h2>
-        <dl>{[["Plataforma",game.platform],["Formato","Físico"],["Edición",game.edition||"Según publicación"],["Jugadores",game.players],["Idiomas",game.languages],["Editor",game.publisher],["Clasificación",game.rating],["Tiendas con precio",String(new Set(offers.map(o=>o.store)).size)]].map(([k,v])=>v && <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        <dl>{[["Plataforma",game.platform],["Formato",game.platform==="Nintendo Switch 2"?"Físico · verifica que sea cartucho completo. Se excluyen las Game-Key Cards identificadas.":"Físico"],["Edición",game.edition||"Según publicación"],["Jugadores",game.players],["Idiomas",game.languages],["Editor",game.publisher],["Clasificación",game.rating],["Tiendas con precio",String(new Set(offers.map(o=>o.store)).size)]].map(([k,v])=>v && <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
         {game.source && <a className="home-link" href={"/tienda/"+game.source}>Datos según tienda · {game.source}</a>}
       </section>
       </section>
@@ -81,6 +121,7 @@ export default function GameDetail({ now, offline, watch, game, offers, saved, f
         <div className="detail-actions">
           <h2 className="text-xl font-bold mr-auto">Precios por tienda</h2>
           <Filter label="Estado" all="Todos los estados" values={offers.map(conditionOf)} value={condition} onChange={setCondition} />
+          <Filter label="Canal" all="Todos los canales" values={offers.map(o=>provenance(o,game.platform).seller)} value={channel} onChange={setChannel}/>
           <Filter label="Vendedor" all="Todos los vendedores" values={offers.map(o => o.seller)} value={seller} onChange={setSeller} />
           <Filter label="Medio de pago" all="Todos los medios" values={offers.map(o => o.paymentMethod)} value={payment} onChange={setPayment} />
         </div>
@@ -98,11 +139,12 @@ export default function GameDetail({ now, offline, watch, game, offers, saved, f
                   )}
                   <a className="store-link capitalize" href={"/tienda/"+offer.store?.toLowerCase()}>{offer.store || offer.seller}</a>
                   {offer.store !== "psstore" && offer.seller && offer.seller.toLowerCase() !== offer.store?.toLowerCase() && <small>Vende {offer.seller}</small>}
+                  <small>{provenance(offer,game.platform).seller}</small>
                   <small>{offer.name}</small>
                   <Verification {...{offer,now,offline}}/>
                   {offer.verifiedAt && <small>{new Date(offer.verifiedAt).toLocaleString("es-CL",{timeZone:"America/Santiago"})} · Chile</small>}
                 </td>
-                <td><small>{offer.format === "digital" ? "Digital" : "Físico"}</small><span className={conditionOf(offer) === "Usado" ? "bg-red-600 text-white rounded px-2" : ""}>{conditionOf(offer)}</span></td>
+                <td><small>{provenance(offer,game.platform).media}</small><small>{provenance(offer,game.platform).region}</small><span className={conditionOf(offer) === "Usado" ? "bg-red-600 text-white rounded px-2" : ""}>{conditionOf(offer)}</span></td>
                 <td><strong>{offer.fx && "≈ "}{formatPrice(offer.price)}</strong>
                   {offer.originalUSD && <small>US$ {offer.originalUSD.toFixed(2)}</small>}
                   {offer.price === best.price && <small className="best">Mejor precio</small>}
@@ -112,7 +154,7 @@ export default function GameDetail({ now, offline, watch, game, offers, saved, f
                   {offer.transferPrice && <small>Transferencia {formatPrice(offer.transferPrice)}</small>}
                   {offer.paymentMethod && <small>{offer.paymentMethod}</small>}
                 </td>
-                <td>{offer.url && <a href={offer.url} target="_blank" rel="noopener noreferrer">Ver tienda <ExternalLink size={14} /></a>}</td>
+                <td>{offer.url && <a href={offer.url} target="_blank" rel="noopener noreferrer">Ver tienda <ExternalLink size={14} /></a>}{offer.url && !offline && <Report key={offer.url} api={api} id={game.id} offer={offer}/>}</td>
               </tr>
             ))}</tbody>
           </table>

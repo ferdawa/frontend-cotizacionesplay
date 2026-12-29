@@ -498,5 +498,505 @@
     "name": "God of War Laufey",
     "image": "https://cdn.shopify.com/s/files/1/0112/1743/6730/files/preventa-juego-ps5-god-of-war-laufey-6438836.jpg?v=1792529893",
     "platform": "PS5"
+  },
+  {
+    "name": "Watch Dogs Legion",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/8872560907080_9.jpg?v=1743877127",
+    "platform": "PS4"
+  },
+  {
+    "name": "Nioh 2",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/products/NIOH_202.jpg?v=1697305303",
+    "platform": "PS4"
+  },
+  {
+    "name": "Borderlands 3",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/borderlands3ps4.jpg?v=1755725488",
+    "platform": "PS4"
+  },
+  {
+    "name": "Lost Soul Aside",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/LostSoulAsidePS5.jpg?v=1763758111",
+    "platform": "PS5"
+  },
+  {
+    "name": "Capcom Fighting Collection",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/Capcomfightingcollectionps4.jpg?v=1730769211",
+    "platform": "PS4"
+  },
+  {
+    "name": "Star Ocean The Second Story R",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/staroceanps5.jpg?v=1730229298",
+    "platform": "PS5"
+  },
+  {
+    "name": "Like A Dragon Infinite Wealth",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/infinitywealth.jpg?v=1721236485",
+    "platform": "PS5"
+  },
+  {
+    "name": "Sea of Stars",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/VGP0019394-750x750.png?v=1720694975",
+    "platform": "PS4"
+  },
+  {
+    "name": "Bomb Rush Cyberfunk",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/bombrushps5.jpg?v=1715620424",
+    "platform": "PS5"
+  },
+  {
+    "name": "Sand Land",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/722674127769-01.webp?v=1714509722",
+    "platform": "PS4"
+  },
+  {
+    "name": "Persona 3 Reload",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/persona3reloadps5_bf8eb147-c501-4beb-b2bf-4ce6ac25d39b.jpg?v=1710514281",
+    "platform": "PS5"
+  },
+  {
+    "name": "The Evil Within 2",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/products/theevilwithin2ps4.jpg?v=1697305397",
+    "platform": "PS4"
+  },
+  {
+    "name": "Tactics Ogre: Reborn",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/products/tactics_20ogre_20ps4_20japan.jpg?v=1697305387",
+    "platform": "PS4"
+  },
+  {
+    "name": "Soul Calibur VI",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/soulcalibur6.jpg?v=1743631049",
+    "platform": "PS4"
+  },
+  {
+    "name": "Scarlet Nexus",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/products/Scarlet_20Nexus_20PS5.jpg?v=1697305354",
+    "platform": "PS5"
+  },
+  {
+    "name": "Persona 5 Strikers",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/7308652203280.webp?v=1743534674",
+    "platform": "PS4"
+  },
+  {
+    "name": "Mass Effect Andromeda",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/masseffectandromeda.jpg?v=1743528864",
+    "platform": "PS4"
+  },
+  {
+    "name": "Lego City Undercover",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/legocityundercoverps4.jpg?v=1743526941",
+    "platform": "PS4"
+  },
+  {
+    "name": "Final Fantasy XVI",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/finalfantasyxvips5_85b797c6-6e40-47d4-8a73-a59c1e476643.jpg?v=1755541858",
+    "platform": "PS5"
+  },
+  {
+    "name": "Far Cry 6",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/458857-800-800.webp?v=1743457290",
+    "platform": "PS4"
+  },
+  {
+    "name": "Cris Tales",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/CrisTalesPS5_b738e875-02a1-4a10-be3e-c82579b51602.jpg?v=1755370254",
+    "platform": "PS5"
+  },
+  {
+    "name": "Cris Tales",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/CrisTalesPS4.jpg?v=1743452913",
+    "platform": "PS4"
+  },
+  {
+    "name": "Back 4 Blood",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/products/back4bloodps5.jpg?v=1697305019",
+    "platform": "PS5"
+  },
+  {
+    "name": "Captain Tsubasa 2: World Fighters",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/tsubasaps5.jpg?v=1789506265",
+    "platform": "PS5"
+  },
+  {
+    "name": "Splatoon Raiders",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/045496906638.jpg?v=1783449439",
+    "platform": "Nintendo Switch 2"
+  },
+  {
+    "name": "Star Fox",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/0001-8346802828238254227.jpg?v=1781807101",
+    "platform": "Nintendo Switch 2"
+  },
+  {
+    "name": "Dragon Quest VII Reimagined",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/dragon-quest-vii-reimagined-ps5.jpg?v=1775602235",
+    "platform": "PS5"
+  },
+  {
+    "name": "Octopath Traveler 0",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/octopathtraveler0PS5.jpg?v=1766187151",
+    "platform": "PS5"
+  },
+  {
+    "name": "The Last of Us Part I",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/TheLastofusPart1PS5.jpg?v=1763757296",
+    "platform": "PS5"
+  },
+  {
+    "name": "Hades II",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/hadesiiswitch.jpg?v=1762887778",
+    "platform": "Nintendo Switch 2"
+  },
+  {
+    "name": "Final Fantasy Tactics – The Ivalice Chronicles",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/FFTacticsPS5.jpg?v=1760399369",
+    "platform": "PS5"
+  },
+  {
+    "name": "Cronos: The New Dawn",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/cronos.jpg?v=1759171868",
+    "platform": "PS5"
+  },
+  {
+    "name": "Dragon Ball Z Kakarot Daima Edition",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/dragonballkakarotdaimaps5.jpg?v=1754590896",
+    "platform": "PS5"
+  },
+  {
+    "name": "Hollow Knight",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/products/hollow_20night_20ps4.jpg?v=1697305220",
+    "platform": "PS4"
+  },
+  {
+    "name": "Castlevania Anniversary Collection",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/castlevaniaanniversarycollectionps4japanimport.jpg?v=1751390960",
+    "platform": "PS4"
+  },
+  {
+    "name": "Unicorn Overlord",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/ps5_unicorn_overload_2.jpg?v=1716825890",
+    "platform": "PS5"
+  },
+  {
+    "name": "Neon White",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/NEONWHITE.jpg?v=1744315546",
+    "platform": "PS5"
+  },
+  {
+    "name": "Fantasian Neo Dimension",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/fantasianps5japan.jpg?v=1734025014",
+    "platform": "PS5"
+  },
+  {
+    "name": "Just Cause 4",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/p-662248921549-0-8ab3fc96-e8ea-4511-956a-8321cbe81450.jpg?v=1795807613",
+    "platform": "PS4"
+  },
+  {
+    "name": "Watch Dogs Standard Edition",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/91l-d47uubl-5d79c471-ee1c-4fcb-9add-fcfb05cf1990.jpg?v=1772846171",
+    "platform": "PS4"
+  },
+  {
+    "name": "Medievil",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/p-711719529194-1-8256e304-576d-4075-863c-6bd709acda2b.jpg?v=1787680746",
+    "platform": "PS4"
+  },
+  {
+    "name": "Batman Return To Arkham",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-01-22t153307132-dbafc847-dc0b-4204-a01e-0a7b41f26763.jpg?v=1772845556",
+    "platform": "PS4"
+  },
+  {
+    "name": "Star Wars: Squadrons",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-05-20t110424161-3f67c09c-0c98-464c-b353-b20cf0632cd3.jpg?v=1779289481",
+    "platform": "PS4"
+  },
+  {
+    "name": "Lego Marvel Superheroes 2",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-03-18t110554836-ae14c1a5-17dc-41de-87c2-6ddedb6b7601.jpg?v=1773956074",
+    "platform": "PS4"
+  },
+  {
+    "name": "Tom Clancy's The Division 2",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-03-18t105907004-1e2bfefc-2a0c-409d-a378-8e53e65d0ce1.jpg?v=1773956942",
+    "platform": "PS4"
+  },
+  {
+    "name": "Call of Duty: Black Ops 4",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-11-17t172832376-e3a7b123-a404-4365-9a23-f48b5fbd8f1c.jpg?v=1794947508",
+    "platform": "PS4"
+  },
+  {
+    "name": "Marvel vs Capcom Infinite",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-11-18t124636675-0e345d77-81db-4f6c-8385-c8e097dae486.jpg?v=1795016933",
+    "platform": "PS4"
+  },
+  {
+    "name": "Project Cars Complete Edition",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/p-722674121064-0-a2e4bd80-4501-48d4-b873-cb823cb3a891.jpg?v=1795637806",
+    "platform": "PS4"
+  },
+  {
+    "name": "For Honor",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-03-17t145416661-0f31fd8d-ddd9-4420-b57d-3e88de94adab.jpg?v=1773960606",
+    "platform": "PS4"
+  },
+  {
+    "name": "Fallout 76",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-06-03t110451729-97598fcc-3e56-4034-a33d-f7ca594d3f25.jpg?v=1780499106",
+    "platform": "PS4"
+  },
+  {
+    "name": "Deus Ex Mankind Divided",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/401919d3-343b-4dc0-ad92-3606accd52ec-d_nq_np_707410-mlc29339117905_022019-f.jpg?v=1772852661",
+    "platform": "PS4"
+  },
+  {
+    "name": "LEGO Horizon Adventures",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/711719583769_001.jpg?v=1749411296",
+    "platform": "PS5"
+  },
+  {
+    "name": "Steep",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-05-20t103204405-08a2a770-0693-405b-8eac-cbd7f91836a0.jpg?v=1779287538",
+    "platform": "PS4"
+  },
+  {
+    "name": "The Lord Of The Rings Gollum",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-05-07t102149578-533fc126-a9b1-478a-8376-d1cf1033cb5e.jpg?v=1778163726",
+    "platform": "PS5"
+  },
+  {
+    "name": "Forspoken",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-03-18t162041848-1963fcce-ad9c-4e5f-8059-f8aed3d9c96e.jpg?v=1773873029",
+    "platform": "PS5"
+  },
+  {
+    "name": "Returnal",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-01-30t160433336-d400a64e-6470-4f89-82e0-67ff67b73d85.jpg?v=1772851792",
+    "platform": "PS5"
+  },
+  {
+    "name": "Assassin's Creed Valhalla",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-10-30t153637503-23e5f9b8-75ca-4a7a-ae15-b994df59a3c3.jpg?v=1793385429",
+    "platform": "PS5"
+  },
+  {
+    "name": "Gran Turismo 7",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-05-25t114013856-50257b13-4ea4-48c2-b2b3-1dc5c35864c7.jpg?v=1779723630",
+    "platform": "PS5"
+  },
+  {
+    "name": "Gotham Knights",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/8747544c-5553-4c41-b1b2-8fd1f0042c84-d_nq_np_623557-mlc53089676904_122022-f.jpg?v=1772842997",
+    "platform": "PS5"
+  },
+  {
+    "name": "Ben 10",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2025-12-05t164149387-b10b3583-95c8-4010-a013-9fbfb5425d99.jpg?v=1772853930",
+    "platform": "Nintendo Switch"
+  },
+  {
+    "name": "Sanabi",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/d4a7a337-b606-4f89-a093-d898702302f7-d_nq_np_949059-mlc92043795750_092025-f.jpg?v=1772850594",
+    "platform": "Nintendo Switch"
+  },
+  {
+    "name": "Bubble Bobble 4 Friends Special Ed",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-21-fa885f52-9de1-47cc-8a85-a5670baedc22.jpg?v=1779724889",
+    "platform": "Nintendo Switch"
+  },
+  {
+    "name": "Apollo Justice Ace Attorney Trilogy",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/p-2065136171749-2-051cec23-318b-48d9-92e5-cf8d1b1c3ca9.jpg?v=1794929507",
+    "platform": "Nintendo Switch"
+  },
+  {
+    "name": "Slave Zero X",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-05-13t153855324-2d79ca2d-31f4-4763-9e73-080c2b318f90.jpg?v=1778701147",
+    "platform": "Nintendo Switch"
+  },
+  {
+    "name": "Blazing Strike",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-05-18t124721257-a1e26558-a640-4825-9fa9-a838649f2814.jpg?v=1779122851",
+    "platform": "Nintendo Switch"
+  },
+  {
+    "name": "Lost Ruins",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/66c36193-70e1-4451-95c5-6cb797d65306-d_nq_np_710185-mla85727663345_062025-f.jpg?v=1772850061",
+    "platform": "Nintendo Switch"
+  },
+  {
+    "name": "Monster Hunter: Rise",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-02-19t170707619-b4a4d6c2-7c3d-4903-95cd-487f8c7f08d0.jpg?v=1772849741",
+    "platform": "Nintendo Switch"
+  },
+  {
+    "name": "Snk Vs Capcom Chaos Svc Chaos",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-05-13t155523558-989c8b40-eaac-4b2d-a707-7a87215dda57.jpg?v=1778702153",
+    "platform": "Nintendo Switch"
+  },
+  {
+    "name": "Bob Esponja A Patrick Star Game",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-05-19t135517772-c1c9015a-78ed-44b9-aa9a-855e72ab27f0.jpg?v=1780084108",
+    "platform": "Nintendo Switch"
+  },
+  {
+    "name": "Tomb Raider 1 2 3 Remastered",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/1a2835e1-155d-40f6-9d04-d2b1c6073abc-d_nq_np_840909-mlc80531063549_112024-f.jpg?v=1772848996",
+    "platform": "Nintendo Switch"
+  },
+  {
+    "name": "Absolum",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2025-12-31t121529932-9220911f-44f5-4639-bcb2-663148510c3e.jpg?v=1772848574",
+    "platform": "Nintendo Switch"
+  },
+  {
+    "name": "Octopath Traveler 0",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-01-14t121251282-3b267963-753b-498e-9578-33d257514452.jpg?v=1772848036",
+    "platform": "Nintendo Switch"
+  },
+  {
+    "name": "Bravely Default Ii",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-01-19t111348536-0a054f26-aa03-4728-9807-05799ab3605f.jpg?v=1772847882",
+    "platform": "Nintendo Switch"
+  },
+  {
+    "name": "Mario Golf Super Rush",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-05-19t181104630-b8a08945-7fd8-48e7-84ba-0bc323bec874.jpg?v=1779228698",
+    "platform": "Nintendo Switch"
+  },
+  {
+    "name": "Little Nightmares III",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-4-1d74930e-271d-4f27-936f-f0368633c95e.jpg?v=1772847576",
+    "platform": "Nintendo Switch"
+  },
+  {
+    "name": "Marvel Vs Capcom Fighting Collection",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-02-19t173923611-186cb832-8102-4655-baba-870b1459b712.jpg?v=1772847534",
+    "platform": "Nintendo Switch"
+  },
+  {
+    "name": "Cat Quest Iii",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/475c2e5c-1140-43a1-a4a3-9eacd1611501-d_nq_np_870110-mlc79866906666_102024-f.jpg?v=1772847244",
+    "platform": "Nintendo Switch"
+  },
+  {
+    "name": "Fantasian Neo Dimension",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-06-05t152934166-4fa7f183-ebcf-4244-9134-1b19c88f485a.jpg?v=1780687825",
+    "platform": "Nintendo Switch"
+  },
+  {
+    "name": "Rune Factory 4 Special",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-05-19t105632172-f63c46ed-8b0e-49af-9ae9-99f36871472f.jpg?v=1779202602",
+    "platform": "Nintendo Switch"
+  },
+  {
+    "name": "Emio - The Smiling Man",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2025-12-29t155438306-6e104d6b-fefd-4969-a417-28755125cb26.jpg?v=1772846573",
+    "platform": "Nintendo Switch"
+  },
+  {
+    "name": "THE PLUCKY SQUIRE",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2025-12-31t124828352-5de058bd-81f4-4817-a7e0-85a23cc3a18a.jpg?v=1772846253",
+    "platform": "Nintendo Switch"
+  },
+  {
+    "name": "Little Nightmares Ii",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2025-12-30t153345311-a5452433-e9e6-48e9-8fb3-3c61bb19885e.jpg?v=1772845636",
+    "platform": "Nintendo Switch"
+  },
+  {
+    "name": "Dave The Diver: Anniversary Edition",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-05-19t132349917-70612917-f686-4317-bdeb-819e74d056a9.jpg?v=1779211462",
+    "platform": "Nintendo Switch"
+  },
+  {
+    "name": "Mario & Luigi Brothership",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-01-19t130147655-03e9df1c-53ea-4650-a54a-cc3d84f13cd3.jpg?v=1772843713",
+    "platform": "Nintendo Switch"
+  },
+  {
+    "name": "Hades",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-06-05t161224539-6a3b9266-7fc7-4ebb-869a-3874796f1005.jpg?v=1780690390",
+    "platform": "Xbox Series X"
+  },
+  {
+    "name": "Silent Hill f",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/p-83717302704-1-fbb17c49-1e90-420a-bfb0-814364a195e3.jpg?v=1772843909",
+    "platform": "Xbox Series X"
+  },
+  {
+    "name": "Assassin's Creed Valhalla Drakkar Ed",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-02-04t152001638-8fa67b3d-10b9-43da-bb0f-97be93834e05.jpg?v=1772843496",
+    "platform": "Xbox Series X"
+  },
+  {
+    "name": "Mortal Kombat 1",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-64-0162f657-e1c4-4afa-831d-8c836b9cff62.jpg?v=1779736733",
+    "platform": "Xbox Series X"
+  },
+  {
+    "name": "Jurassic World Evolution 3",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2025-11-12t163835367-8f584c74-7275-4047-ac99-e862c8300271.jpg?v=1772841925",
+    "platform": "Xbox Series X"
+  },
+  {
+    "name": "Diablo Iv",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-02-04t130037058-48e18d7f-7871-4f84-94f3-4e4e71dd695f.jpg?v=1772850347",
+    "platform": "Xbox Series X"
+  },
+  {
+    "name": "Tennis World Tour 2",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-37-c5fdb8ba-dd59-4670-9ce7-ccbb50bf3d17.jpg?v=1778180533",
+    "platform": "Xbox Series X"
+  },
+  {
+    "name": "Fifa 23 Standard edition",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-4-e9d404d6-f080-4b6d-856b-7bb95d6733a0.jpg?v=1776384252",
+    "platform": "Xbox Series X"
+  },
+  {
+    "name": "Hell Is Us",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/5bade829-f8fc-43fe-ba5a-d86896b46fd9-d_nq_np_877504-mlc92797330644_092025-f.jpg?v=1772853861",
+    "platform": "Xbox Series X"
+  },
+  {
+    "name": "Little Nightmares Ii",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/proyecto-nuevo-2026-06-22t181216411-b36f5902-9d2e-4bc8-bf51-fc30dc6f755e.jpg?v=1782166355",
+    "platform": "Xbox Series X"
+  },
+  {
+    "name": "Hogwarts Legacy",
+    "image": "https://cdn.shopify.com/s/files/1/0856/7049/4507/files/f42841c0-8166-4e30-885a-6edd7fe2638f-d_nq_np_646258-mlc54767240076_032023-f.jpg?v=1772851512",
+    "platform": "Xbox Series X"
+  },
+  {
+    "name": "Kirby Air Riders",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/KirbyAirRidersNSW2_606d2401-6d48-4697-878d-e4ec4b06e6fa.jpg?v=1761412267",
+    "platform": "Nintendo Switch 2"
+  },
+  {
+    "name": "Metroid Prime 4: Beyond",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/MetroidPrime4NSW2conPIN_449a182f-e72b-42b4-8aeb-08353548c8c0.jpg?v=1763407497",
+    "platform": "Nintendo Switch 2"
+  },
+  {
+    "name": "Pokemon Legends: Z-A",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/0454969061534.jpg?v=1761764238",
+    "platform": "Nintendo Switch 2"
+  },
+  {
+    "name": "Donkey Kong Bananza",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/rn-image_picker_lib_temp_3262d90e-fa0f-499a-9d82-326992b3ba4f.png?v=1750455071",
+    "platform": "Nintendo Switch 2"
+  },
+  {
+    "name": "Mario Kart World",
+    "image": "https://cdn.shopify.com/s/files/1/0745/0243/9197/files/mariokartworldnsw2.jpg?v=1745870274",
+    "platform": "Nintendo Switch 2"
   }
 ]

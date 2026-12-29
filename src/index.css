@@ -263,3 +263,12 @@ button:disabled {opacity:.45}
  .home .home-heading h1 {font-size:22px}
  .home-heading {gap:6px}
 }
+.home-tabs {display:flex;flex-wrap:wrap;gap:8px}
+.home-tabs button {border:1px solid var(--line);background:var(--card);border-radius:6px;padding:8px 14px;font-size:14px;font-weight:600}
+.home-tabs button:hover {border-color:var(--link)}
+.home-tabs button[aria-pressed=true] {background:#1262dc;border-color:#1262dc;color:white}
+.offer-report {font-size:13px;margin-top:8px}
+.offer-report summary {color:var(--link);cursor:pointer}
+.offer-report select {color:inherit;background:var(--card);border:1px solid var(--line);border-radius:5px;max-width:145px;padding:5px;margin:6px 0}
+.offer-report button {display:block;color:var(--link);font-weight:600}
+@media(max-width:720px){.home-tabs button{padding:8px;font-size:13px}}

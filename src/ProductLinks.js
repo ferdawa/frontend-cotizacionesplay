@@ -1,3 +1,4 @@
+import Review from "./Review";
 import React, { useEffect, useState } from "react";
 import { ExternalLink, Link2 } from "lucide-react";
 
@@ -59,7 +60,7 @@ function Editor({ api, game, store, token, row, reload, refresh }) {
     <div className="flex justify-between items-center">
       <h2 className="font-bold text-lg">{names[store]}</h2>
       {row ? <a href={row.url} target="_blank" rel="noreferrer" className="text-sky-300">Abrir ficha ↗</a>
-        : <span className="text-sm text-zinc-400">{["spdigital", "pcfactory","ripley","hites"].includes(store) ? "Solo enlace manual" : "Automático"}</span>}
+        : <span className="text-sm text-zinc-400">{["spdigital", "pcfactory","ripley"].includes(store) ? "Solo enlace manual" : "Automático"}</span>}
     </div>
     <label className="block mt-4 text-sm text-zinc-300">Enlace del producto en {names[store]}
       <input className={field} type="url" value={url} placeholder="https://…" onChange={e => { setUrl(e.target.value); setMessage(""); }} />
@@ -73,7 +74,7 @@ function Editor({ api, game, store, token, row, reload, refresh }) {
         if (window.confirm("¿Eliminar el enlace y volver a la búsqueda automática?")) run("DELETE");
       }}>Eliminar</button>}
     </div>
-    <button disabled={!row && ["spdigital", "pcfactory","ripley","hites"].includes(store)}
+    <button disabled={!row && ["spdigital", "pcfactory","ripley"].includes(store)}
       className="mt-4 text-sm font-semibold text-sky-300 disabled:opacity-50" onClick={() => run("UPDATE")}>Actualizar solo {names[store]}</button>
     <p role="status" className="mt-3 text-sm text-sky-200">{busy ? "Procesando…" : message}</p>
     {row && <div className="text-sm text-zinc-400">
@@ -249,13 +250,13 @@ export default function Admin({ api, games, setGames }) {
       {message && <p role="alert" className="text-rose-300 mt-3">{message}</p>}
     </form> : <>
       <nav className="flex flex-wrap gap-2 my-6 border-b border-zinc-800 pb-4">
-        {["Catálogo", "Enlaces", "Estado"].map(name =>
+        {["Catálogo", "Enlaces", "Estado", "Revisión"].map(name =>
           <button key={name} aria-pressed={tab === name} onClick={() => select(name)}
             className={tab === name ? primary : "rounded-lg bg-zinc-900 px-4 py-2"}>{name}</button>)}
         <button className="ml-auto text-sky-300 font-semibold" onClick={() => select("Nuevo")}>+ Nuevo juego</button>
       </nav>
       {message && <p role="status" className="text-emerald-300 mb-4">{message}</p>}
-      {tab === "Estado" ? <Health {...{ api, token, games }}/> : <>
+      {tab==="Revisión" ? <Review {...{api,token,refresh,request}} open={id=>{setId(String(id));select("Enlaces");}}/> : tab === "Estado" ? <Health {...{ api, token, games }}/> : <>
         {!create && <label className="block">Juego y plataforma
           <select className={field} value={game.id} onChange={e => { setId(e.target.value); setMessage(""); }}>
             {games.map(g => <option key={g.id} value={g.id}>{g.name} · {g.platform}</option>)}

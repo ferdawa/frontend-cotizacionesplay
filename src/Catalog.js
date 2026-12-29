@@ -196,7 +196,7 @@ export default function Catalog({ route, now, offline, watch, visible, onlyFavor
   const header = <Header {...{games, query, navigate, go, active, saved, normalize, formatPrice, visible}}
     setQuery={value => { setQuery(value); setPage(0); }}/>;
   if (route==="/" || route==="/tiendas" || route.startsWith("/tienda/"))
-    return <>{header}<Home {...{route,games,normalize,formatPrice,navigate,go,now,offline,GameCover}}/></>;
+    return <>{header}<Home {...{route,games,saved,normalize,formatPrice,navigate,go,now,offline,GameCover}}/></>;
   if (!visible) return header;
   const stored = games.map(game => ({ game, offers: normalize(game.prices) }));
   const stores = [...new Set(stored.flatMap(row => row.offers.map(o => o.store)).filter(Boolean))].sort();

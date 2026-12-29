@@ -1,7 +1,7 @@
 const shops = require("./shops.json");
 function physical(o) {
   return o && o.store!=="psstore" && !o.fx && !o.originalUSD && o.format!=="digital" &&
-    !/\b(digital(?:es)?|descargable|cuenta|primaria|secundaria|c[oó]digo|download|voucher|key card|game.key|dlc|gift card|licencia|steam key)\b/i.test(o.name||"");
+    !/\b(digital(?:es)?|descargable|cuenta|primaria|secundaria|c[oó]digo|download|voucher|key[- ]?card|game.key|tarjeta.llave|solo descarga|descarga obligatoria|dlc|gift card|licencia|steam key)\b/i.test(o.name||"");
 }
 const origin = "https://frontend-cotizacionesplay.mrlokendero.workers.dev";
 
