@@ -6,7 +6,7 @@ import { NoticeControls } from "./Notifications";
 import { Comparison, launch, sections } from "./Market";
 import { rating, isNew } from "./PriceWatch";
 import React, { useState, useEffect, useRef } from "react";
-import { Heart, Search, Gamepad2, ChevronLeft, ChevronRight, Sun, Moon, Bell, Menu, LayoutGrid, List, SlidersHorizontal, X, History, Settings, ArrowRight } from "lucide-react";
+import { Heart, Search, Gamepad2, ChevronLeft, ChevronRight, Sun, Moon, Bell, Menu, LayoutGrid, List, SlidersHorizontal, X, History, Settings, UserRound, ArrowRight } from "lucide-react";
 
 const favoritesKey = "cotizacionesplay.favoritos";
 function readFavorites() {
@@ -94,7 +94,7 @@ export function matchesText(game, query) {
   });
 }
 
-function Header({ games, query, setQuery, navigate, go, active, saved, normalize, formatPrice, visible }) {
+function Header({ account, games, query, setQuery, navigate, go, active, saved, normalize, formatPrice, visible }) {
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState(false);
   const [index, setIndex] = useState(-1);
@@ -143,6 +143,7 @@ function Header({ games, query, setQuery, navigate, go, active, saved, normalize
       <div className="cp-icons">
         <button aria-label={"Favoritos (" + count + ")"} title="Favoritos" aria-pressed={active === "favorites"} onClick={() => select(active === "favorites" ? "" : "favorites")}><Heart/>{count > 0 && <sup>{count}</sup>}</button>
         <button aria-label="Mis alertas" title="Mis alertas" onClick={() => select("alerts")}><Bell/></button>
+        {account && <button className={account.user?"cp-signed":""} aria-label="Mi cuenta" title="Mi cuenta" onClick={account.show}><UserRound/></button>}
         <button title={light ? "Modo oscuro" : "Modo claro"} aria-label={light ? "Modo oscuro" : "Modo claro"} onClick={() => setLight(!light)}>{light ? <Moon/> : <Sun/>}</button>
         <a aria-label="Administración" title="Administración" href="/admin" onClick={navigate}><Settings/></a>
       </div>
@@ -193,7 +194,7 @@ export default function Catalog({ route, now, offline, watch, visible, onlyFavor
     if (window.location.pathname !== path || window.location.hash) navigate(null, path);
   }
   const active = route==="/"?"home":route.startsWith("/tienda")?"stores":onlyFavorites ? "favorites" : category || filters.platform[0] || filters.format[0] || "";
-  const header = <Header {...{games, query, navigate, go, active, saved, normalize, formatPrice, visible}}
+  const header = <Header account={watch.account} {...{games, query, navigate, go, active, saved, normalize, formatPrice, visible}}
     setQuery={value => { setQuery(value); setPage(0); }}/>;
   if (route==="/" || route==="/tiendas" || route.startsWith("/tienda/"))
     return <>{header}<Home {...{route,games,saved,normalize,formatPrice,navigate,go,now,offline,GameCover}}/></>;
@@ -272,7 +273,10 @@ export default function Catalog({ route, now, offline, watch, visible, onlyFavor
     <main id="catalogo">
       <div className="cp-crumb"><button onClick={()=>go("home")}>Inicio</button> / {title}</div>
       <h1>{title}</h1>
-      {(onlyFavorites || category==="alerts") && <NoticeControls settings={watch.notifications}/>}
+      {(onlyFavorites || category==="alerts") && <>
+        {!watch.account?.user && <button className="home-link my-2" onClick={watch.account?.show}>Iniciar sesión para sincronizar favoritos y alertas</button>}
+        <NoticeControls settings={watch.notifications}/>
+      </>}
       <div className="cp-layout">
         <aside aria-label="Filtros">{panel}</aside>
         <section className="cp-results">

@@ -4,7 +4,7 @@
   "main": "./worker.mjs",
   "assets": {
     "binding": "ASSETS",
-    "run_worker_first": ["/sitemap.xml"],
+    "run_worker_first": ["/sitemap.xml", "/api/account"],
     "directory": "./build",
     "not_found_handling": "single-page-application"
   }

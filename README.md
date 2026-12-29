@@ -173,3 +173,13 @@ El catálogo base tiene 200 fichas de juegos físicos. La portada presenta preci
 Las ofertas distinguen estado, canal de venta y región cuando hay datos. Se excluyen códigos, cuentas y Game-Key Cards identificadas. Conviene verificar el soporte físico con la tienda si la publicación no detalla el contenido.
 
 En la ficha se puede reportar una oferta desde su fila. En /admin, la pestaña Revisión permite resolver reportes, aprobar juegos, revisar la cobertura por tienda y actualizar hasta seis juegos con problemas por lote. El panel diferencia las tiendas con precio de las que ofrecen copias nuevas.
+
+## Cuentas y alertas por correo
+
+Mi cuenta permite crear una cuenta propia con correo y contraseña o utilizar Google. El modo invitado conserva favoritos y objetivos en el navegador. Al iniciar sesión se usan los datos de la cuenta. Para copiar los corazones locales, selecciona **Importar favoritos de este navegador**. Al cerrar sesión vuelven a verse los datos del invitado.
+
+Los cambios se guardan en el servidor. Otro dispositivo los recibe al volver a la pestaña, al usar **Sincronizar ahora** o al consultar la sesión cada cinco minutos con la página visible.
+
+Para recibir avisos, confirma tu dirección y marca **Recibir alerta por correo** al crear el objetivo en la ficha. La casilla de un objetivo guardado permite activar o cancelar futuros envíos. El enlace al pie del mensaje también permite cancelar un aviso.
+
+El Worker enruta POST /api/account al backend y conserva únicamente las cookies de sesión y de Google. Esta ruta requiere el Worker, incluso en pruebas locales de integración. Las respuestas privadas no se almacenan en la caché offline. Las variables de Google y Brevo se configuran en el [backend](https://github.com/ferdawa/backend-cotizacionesplay#cuentas-y-correo). No se necesitan claves en la compilación del frontend.

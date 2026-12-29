@@ -15,6 +15,19 @@ export function sitemap(games) {
 
 export default {
   async fetch(request, env, ctx) {
+    if(new URL(request.url).pathname==="/api/account"){
+      const origin=new URL(request.url).origin;
+      const h=request.headers;
+      if(request.method!=="POST" || h.get("Origin")!==origin || h.get("X-CP-Account")!=="1" ||
+         !h.get("Content-Type")?.startsWith("application/json"))return new Response(null,{status:403});
+      // Forward only our session and nonce. Never cache credentials or private responses.
+      const cookie=(h.get("Cookie")||"").split(/;\s*/).filter(v=>/^__Host-cp(-google)?=[\w-]{43}$/.test(v)).join("; ");
+      const upstream=await fetch(new URL("/api/account",endpoint),{
+        method:"POST",redirect:"error",headers:{"Content-Type":"application/json","X-CP-Account":"1",
+          "Origin":origin,"Cookie":cookie,"Cache-Control":"no-store"},body:request.body
+      });
+      return upstream;
+    }
     if (new URL(request.url).pathname !== "/sitemap.xml" || !["GET","HEAD"].includes(request.method))
       return env.ASSETS.fetch(request);
     const cache = caches.default;

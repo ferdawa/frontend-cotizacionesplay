@@ -1,3 +1,4 @@
+import { AccountDialog, useAccount } from "./Account";
 import { updateHead, physical } from "./seo";
 import React, { useState, useEffect, useCallback } from "react";
 import { AlertCircle } from "lucide-react";
@@ -126,9 +127,11 @@ function currentRoute() {
 function App() {
   const [games, setGames] = useState([]);
   const [route, setRoute] = useState(currentRoute);
-  const saved = useFavorites();
+  const guest = useFavorites();
   const [updating, setUpdating] = useState(false);
-  const targets = useTargets();
+  const local = useTargets();
+  const account=useAccount(guest,local);
+  const {saved,targets}=account;
   const [now,setNow] = useState(Date.now);
   useEffect(()=>{
     const tick=()=>setNow(Date.now());
@@ -137,8 +140,8 @@ function App() {
     return ()=>{clearInterval(timer);window.removeEventListener("focus",tick);};
   },[]);
   const [offline, setOffline] = useState(false);
-  const notifications = useNotifications(games, saved.favorites, targets.targets, bestNew, offline);
-  const watch = { ...targets, notifications };
+  const notifications = useNotifications(games, saved.favorites, targets.targets, bestNew, offline, account.user?.id);
+  const watch = { ...targets, notifications, account };
   const watching = Object.keys(watch.targets).length > 0 || (watch.notifications.enabled && saved.favorites.length > 0);
 
   useEffect(() => {
@@ -434,6 +437,8 @@ function App() {
           </div>
         )}
 
+        {account.open && <AccountDialog account={account}/>}
+        {!account.open && account.error && <p role="alert" className="text-center my-2">{account.error} <button className="home-link" onClick={account.refresh}>Reintentar</button></p>}
         {saved.storageError && <p role="alert">Los favoritos solo se conservarán durante esta sesión.</p>}
 
         {offline && <p role="status" className="mb-4">Últimos precios guardados. No se pudo verificar el catálogo en línea.</p>}

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Bell } from "lucide-react";
 
 const pref = "cotizacionesplay.notificaciones";
-const cache = pref + ".precios";
+
 
 export function nextAlerts(items, previous) {
   const alerts = [], seen = {};
@@ -39,7 +39,8 @@ async function notify({ game, offer, reached }) {
   }
 }
 
-export function useNotifications(games, favorites, targets, getOffer, offline) {
+export function useNotifications(games, favorites, targets, getOffer, offline, userId) {
+  const cache=pref+".precios"+(userId?"."+userId:"");
   const available = typeof Notification !== "undefined" && window.isSecureContext;
   const [enabled, setEnabled] = useState(() => {
     try { return !!available && Notification.permission === "granted" && localStorage.getItem(pref) === "on"; }
@@ -71,7 +72,7 @@ export function useNotifications(games, favorites, targets, getOffer, offline) {
       localStorage.setItem(cache, JSON.stringify(seen));
       for (const item of alerts) notify(item).catch(() => setError("No se pudo mostrar el aviso. Revisa los permisos del navegador."));
     } catch { setError("No se pudieron guardar las preferencias de avisos."); }
-  }, [enabled, offline, games, favorites, targets, getOffer]);
+  }, [enabled, offline, games, favorites, targets, getOffer, cache]);
   return { enabled, toggle, available, error };
 }
 

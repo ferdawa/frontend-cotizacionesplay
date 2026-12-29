@@ -272,3 +272,18 @@ button:disabled {opacity:.45}
 .offer-report select {color:inherit;background:var(--card);border:1px solid var(--line);border-radius:5px;max-width:145px;padding:5px;margin:6px 0}
 .offer-report button {display:block;color:var(--link);font-weight:600}
 @media(max-width:720px){.home-tabs button{padding:8px;font-size:13px}}
+.cp-signed {color:var(--good)}
+.cp-account {margin:auto;width:min(405px,94vw);max-height:92vh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:22px;box-shadow:0 20px 80px #0006}
+.cp-account::backdrop {background:#050916ba}
+.cp-account h2 {font-size:22px;font-weight:700}
+.cp-account p,.cp-account label {display:block;margin:12px 0;color:var(--muted);overflow-wrap:anywhere}
+.cp-account input {border-radius:6px;padding:10px;width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);margin-top:6px;font-size:16px}
+.cp-account .cp-blue {width:100%;margin-top:16px}
+.cp-account-links {display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;color:var(--link);margin:16px 0 0}
+.cp-account button:disabled {opacity:.6}
+.cp-account [role=alert] {color:#ef6464}
+.cp-account [role=status] {color:var(--good);margin-bottom:0}
+.cp-google {border-top:1px solid var(--line);margin-top:20px;padding-top:16px;display:grid;justify-items:center}
+.cp-mail-choice {display:flex;gap:8px;align-items:center;margin:12px 0;cursor:pointer}
+.watch .cp-mail-choice input {width:17px;height:17px;flex:none}
+@media(max-width:410px){.cp-icons {gap:6px}.cp-brand {font-size:16px}.cp-brand svg {display:none}}

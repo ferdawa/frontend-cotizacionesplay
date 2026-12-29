@@ -16,3 +16,21 @@ test("el sitemap agrega fichas nuevas, evita duplicados y conserva la copia estÃ
   api.mock.mockImplementation(async()=>new Response(null,{status:503}));
   assert.equal(await (await worker.fetch(request,env,ctx)).text(),"estÃ¡tico");
 });
+
+test("proxy privado conserva solo cookies propias y bloquea solicitudes de otro origen",async t=>{
+  const origin="https://frontend-cotizacionesplay.mrlokendero.workers.dev";
+  const session="__Host-cp="+"a".repeat(43);
+  const request=source=>new Request(origin+"/api/account",{method:"POST",body:'{"action":"state"}',
+    headers:{"Content-Type":"application/json","X-CP-Account":"1",Origin:source,Cookie:"other=private; "+session}});
+  const api=t.mock.method(globalThis,"fetch",async(url,options)=>{
+    assert.equal(url.href,"https://backend-cotizacionesplay-fklg.onrender.com/api/account");
+    assert.equal(options.headers.Cookie,session);
+    assert.equal(options.redirect,"error");
+    return Response.json({user:null},{headers:{"Cache-Control":"private, no-store","Set-Cookie":session+"; HttpOnly; Secure"}});
+  });
+  assert.equal((await worker.fetch(request("https://other.example"))).status,403);
+  const response=await worker.fetch(request(origin));
+  assert.equal(api.mock.calls.length,1);
+  assert.match(response.headers.get("set-cookie"),/HttpOnly/);
+  assert.match(response.headers.get("cache-control"),/no-store/);
+});

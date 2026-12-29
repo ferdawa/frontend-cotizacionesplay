@@ -57,6 +57,10 @@ export function PriceWatch({ game, watch, offer, formatPrice, digital = false })
   const keyId = digital ? "digital-" + game.id : game.id;
   const target = watch.targets[keyId];
   const [amount, setAmount] = useState("");
+  const [byMail,setByMail]=useState(false);
+  const enabled=!!watch.mailIds?.includes(game.id);
+  const account=watch.account;
+  useEffect(()=>{setByMail(enabled);setAmount("");},[enabled,account?.user?.id,game.id]);
   const trend = digital ? null : game.priceTrend;
   const label = rating(offer?.price, trend);
   return (
@@ -71,10 +75,13 @@ export function PriceWatch({ game, watch, offer, formatPrice, digital = false })
       </div>
       <div>
         <h2><Bell size={17} /> Alerta de precio {target && "· " + formatPrice(target)}</h2>
-        <form onSubmit={event => {
+        {watch.canMail && !target && <label className="cp-mail-choice">
+          <input type="checkbox" checked={byMail} onChange={e=>setByMail(e.target.checked)}/> Recibir alerta por correo
+        </label>}
+        <form onSubmit={async event => {
           event.preventDefault();
-          watch.save(keyId, Number(amount));
-          setAmount("");
+          const result=watch.save(keyId,Number(amount),target?enabled:byMail);
+          if(!result || await result)setAmount("");
         }}>
           <input aria-label="Precio objetivo en pesos" placeholder="Objetivo en CLP" required
             inputMode="numeric" pattern="[1-9][0-9]*" maxLength={9} value={amount}
@@ -82,6 +89,13 @@ export function PriceWatch({ game, watch, offer, formatPrice, digital = false })
           <button>{target ? "Cambiar" : "Crear alerta"}</button>
           {target && <button type="button" onClick={() => watch.save(keyId, null)}>Eliminar</button>}
         </form>
+        {watch.canMail && target && <label className="cp-mail-choice">
+          <input type="checkbox" checked={enabled} disabled={account.busy} onChange={e=>watch.save(keyId,target,e.target.checked)}/> Recibir alerta por correo
+        </label>}
+        {account && !watch.canMail && <button className="home-link mt-3" onClick={account.show}>
+          {!account.user?"Iniciar sesión para recibir alertas por correo":account.mailAvailable?"Confirmar correo para activar alertas":"Correo aún no disponible"}
+        </button>}
+        {enabled && <p>Te avisaremos a {account.user.email} cuando una copia nueva alcance tu objetivo. Se revisa al actualizar precios, incluso si cierras la página.</p>}
         <p>Aviso en este navegador al abrir la página y cada 5 minutos mientras esté visible. Solo juegos nuevos.</p>
         <NoticeControls settings={watch.notifications}/>
         {watch.error && <p role="alert">El navegador no pudo guardar el cambio.</p>}
