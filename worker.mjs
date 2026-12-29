@@ -22,11 +22,16 @@ export default {
          !h.get("Content-Type")?.startsWith("application/json"))return new Response(null,{status:403});
       // Forward only our session and nonce. Never cache credentials or private responses.
       const cookie=(h.get("Cookie")||"").split(/;\s*/).filter(v=>/^__Host-cp(-google)?=[\w-]{43}$/.test(v)).join("; ");
-      const upstream=await fetch(new URL("/api/account",endpoint),{
-        method:"POST",redirect:"error",headers:{"Content-Type":"application/json","X-CP-Account":"1",
-          "Origin":origin,"Cookie":cookie,"Cache-Control":"no-store"},body:request.body
-      });
-      return upstream;
+      const unavailable=()=>Response.json({error:"Servicio de cuentas no disponible."},
+        {status:502,headers:{"Cache-Control":"private, no-store"}});
+      try{
+        const upstream=await fetch(new URL("/api/account",endpoint).href,{
+          method:"POST",redirect:"manual",headers:{"Content-Type":"application/json","X-CP-Account":"1",
+            "Origin":origin,...(cookie && {"Cookie":cookie}),"Cache-Control":"no-store"},body:request.body
+        });
+        if(upstream.status>=300 && upstream.status<400)return unavailable();
+        return upstream;
+      }catch{return unavailable();}
     }
     if (new URL(request.url).pathname !== "/sitemap.xml" || !["GET","HEAD"].includes(request.method))
       return env.ASSETS.fetch(request);
