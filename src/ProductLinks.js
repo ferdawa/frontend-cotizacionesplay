@@ -1,3 +1,4 @@
+import GmailSettings from "./GmailSettings";
 import Review from "./Review";
 import React, { useEffect, useState } from "react";
 import { ExternalLink, Link2 } from "lucide-react";
@@ -215,7 +216,7 @@ export default function Admin({ api, games, setGames }) {
   const [token, setToken] = useState("");
   const [message, setMessage] = useState("");
   const [id, setId] = useState("");
-  const [tab, setTab] = useState("Enlaces");
+  const [tab, setTab] = useState(()=>window.location.hash.startsWith("#gmail-")?"Gmail":"Enlaces");
   const game = games.find(g => String(g.id) === id) || games[0];
   const create = tab === "Nuevo" || !game;
   async function login(event) {
@@ -250,13 +251,13 @@ export default function Admin({ api, games, setGames }) {
       {message && <p role="alert" className="text-rose-300 mt-3">{message}</p>}
     </form> : <>
       <nav className="flex flex-wrap gap-2 my-6 border-b border-zinc-800 pb-4">
-        {["Catálogo", "Enlaces", "Estado", "Revisión"].map(name =>
+        {["Catálogo", "Enlaces", "Estado", "Revisión", "Gmail"].map(name =>
           <button key={name} aria-pressed={tab === name} onClick={() => select(name)}
             className={tab === name ? primary : "rounded-lg bg-zinc-900 px-4 py-2"}>{name}</button>)}
         <button className="ml-auto text-sky-300 font-semibold" onClick={() => select("Nuevo")}>+ Nuevo juego</button>
       </nav>
       {message && <p role="status" className="text-emerald-300 mb-4">{message}</p>}
-      {tab==="Revisión" ? <Review {...{api,token,refresh,request}} open={id=>{setId(String(id));select("Enlaces");}}/> : tab === "Estado" ? <Health {...{ api, token, games }}/> : <>
+      {tab==="Gmail" ? <GmailSettings {...{api,token,request}}/> : tab==="Revisión" ? <Review {...{api,token,refresh,request}} open={id=>{setId(String(id));select("Enlaces");}}/> : tab === "Estado" ? <Health {...{ api, token, games }}/> : <>
         {!create && <label className="block">Juego y plataforma
           <select className={field} value={game.id} onChange={e => { setId(e.target.value); setMessage(""); }}>
             {games.map(g => <option key={g.id} value={g.id}>{g.name} · {g.platform}</option>)}

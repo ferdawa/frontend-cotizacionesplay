@@ -55,3 +55,24 @@ test("crea un juego desde un catálogo vacío y muestra el estado del scraper", 
     expect(screen.getByText("Paris")).toBeInTheDocument();
   } finally { global.fetch = original; }
 });
+
+test("Gmail solo ofrece enviar una prueba al remitente autorizado",async()=>{
+  const original=global.fetch;
+  const calls=[];
+  global.fetch=jest.fn(async(path,options)=>{
+    if(path.endsWith("/session"))return {status:204};
+    if(path.endsWith("/gmail/test"))calls.push(options);
+    return {ok:true,json:async()=>({configured:true,connected:true,sender:"sender@example.org"})};
+  });
+  try{
+    render(<Admin api="" games={[]}/>);
+    fireEvent.change(screen.getByLabelText("Clave de administración"),{target:{value:"secreto"}});
+    fireEvent.click(screen.getByText("Entrar"));
+    fireEvent.click(await screen.findByText("Gmail"));
+    fireEvent.click(await screen.findByText("Enviar prueba al remitente"));
+    await screen.findByText(/Gmail aceptó/);
+    expect(calls).toHaveLength(1);
+    expect(calls[0].body).toBeUndefined();
+    expect(calls[0].headers.Authorization).toBe("Bearer secreto");
+  }finally{global.fetch=original;}
+});
